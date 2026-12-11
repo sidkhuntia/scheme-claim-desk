@@ -1,0 +1,24 @@
+/node_modules
+/.pnp
+.pnp.*
+/coverage
+/.next/
+/out/
+/build
+/.amplify/
+.DS_Store
+*.pem
+npm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+
+# owner-private
+PLAN.md
+CLAUDE.md
+private/
+docs/deployment-guide.md
+docs/live-testing.md
+.env*
+amplify.local.json
+.secrets/
+.claude/

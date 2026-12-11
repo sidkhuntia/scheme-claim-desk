@@ -1,0 +1,178 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+:root {
+  --paper: #f4f6f9;
+  --sheet: #ffffff;
+  --ink: #111a33;
+  --ink-muted: #4f5b76;
+  --stamp: #2336c7;
+  --highlighter: #ffd23f;
+  --line: #d9dee8;
+
+  --violation: #b42318;
+  --check: #8a5a00;
+  --na: #4f5b76;
+  --ok: #146c43;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-stamp: var(--stamp);
+  --color-highlighter: var(--highlighter);
+  --color-line: var(--line);
+  --color-violation: var(--violation);
+  --color-check: var(--check);
+  --color-na: var(--na);
+  --color-ok: var(--ok);
+
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+  --font-heading: var(--font-sans);
+
+  /* The only three sizes used in page bodies. The landing h1 and the wordmark are the exceptions. */
+  --text-heading: clamp(1.75rem, 3.2vw, 2.25rem);
+  --text-heading--line-height: 1.12;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-hero: clamp(3rem, 8.5vw, 7.5rem);
+  --text-hero--line-height: 0.95;
+
+  --radius-sheet: 4px;
+  --radius-control: 8px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+
+  --shadow-lift: 0 1px 2px rgb(17 26 51 / 0.06), 0 8px 24px -12px rgb(17 26 51 / 0.18);
+
+  /* shadcn/ui reads these names; they point at the tokens above */
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card: var(--sheet);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--sheet);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--stamp);
+  --color-primary-foreground: var(--sheet);
+  --color-secondary: var(--paper);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--paper);
+  --color-muted-foreground: var(--ink-muted);
+  --color-accent: var(--paper);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--violation);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--stamp);
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    background: var(--paper);
+    scroll-padding-top: 5rem;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  input,
+  select,
+  textarea,
+  label {
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--stamp);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  time,
+  dd,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .heading {
+    font-family: var(--font-sans);
+    font-size: var(--text-heading);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  .hero-title {
+    font-family: var(--font-sans);
+    font-size: var(--text-hero);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+
+  /* Highlighter: a verified quote gets the band, an unverified one a dotted underline. */
+  .quote-verified {
+    padding: 0.05em 0.2em;
+    margin: 0 -0.2em;
+    background-image: linear-gradient(
+      transparent 10%,
+      var(--highlighter) 10%,
+      var(--highlighter) 94%,
+      transparent 94%
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .quote-sweep {
+    animation: highlighter-sweep 640ms var(--ease-out) 500ms both;
+  }
+  .quote-unverified {
+    text-decoration: underline dotted;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--ink-muted);
+  }
+}
+
+@keyframes highlighter-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

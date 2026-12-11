@@ -1,0 +1,20 @@
+{
+  "name": "scheme-claim-desk",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm install -g pnpm@12.25.1 && pnpm install --frozen-lockfile",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Scheme Claim Desk",
+      "emailAndPassword": {
+        "enabled": true
+      }
+    }
+  }
+}
