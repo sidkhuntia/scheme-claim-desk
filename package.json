@@ -12,7 +12,8 @@
     "test": "vitest run",
     "rls-check": "tsx --conditions=react-server scripts/rls-check.ts",
     "samples": "tsx scripts/build-samples.ts && tsx scripts/render-circulars.ts",
-    "samples:data": "tsx scripts/build-samples.ts"
+    "samples:data": "tsx scripts/build-samples.ts",
+    "flow-check": "tsx scripts/flow-check.ts"
   },
   "dependencies": {
     "@ai-sdk/amazon-bedrock": "^5.0.158",

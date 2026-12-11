@@ -1,0 +1,27 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Calls the app's health route every two days so the free-plan backend is not paused for inactivity.
+
+Parameters:
+  AppUrl:
+    Type: String
+    Description: Public URL of the deployed app, without a trailing slash.
+    AllowedPattern: "^https://[^/]+$"
+
+Resources:
+  KeepAlive:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: nodejs22.x
+      Handler: index.handler
+      CodeUri: .
+      Timeout: 60
+      MemorySize: 128
+      Environment:
+        Variables:
+          APP_URL: !Ref AppUrl
+      Events:
+        EveryTwoDays:
+          Type: Schedule
+          Properties:
+            Schedule: rate(2 days)
