@@ -30,7 +30,15 @@ const MAGIC = {
 
 export type CircularInput = { bytes: Uint8Array; contentType: string };
 
-export type CircularReading = { draft: Draft; reading: Reading; document: ExtractedDocument };
+export type CircularReading = {
+  draft: Draft;
+  reading: Reading;
+  document: ExtractedDocument;
+  usage: { inputTokens: number; outputTokens: number };
+};
+
+// A checked upload with its text layer read. Nothing here calls a model.
+export type CircularFile = { bytes: Uint8Array; contentType: AllowedContentType; document: ExtractedDocument };
 
 export type ExtractDeps = {
   model?: LanguageModel;
@@ -58,28 +66,28 @@ async function documentOf(
   }
 }
 
-// Reads one circular into a draft. The caller must have spent an AI run first. Every step that can
-// go wrong comes back as a failure, and the person is left with the manual form.
-export async function extractCircular(
-  input: CircularInput,
-  deps: ExtractDeps = {},
-): Promise<AiResult<CircularReading>> {
+export async function readCircularFile(input: CircularInput, deps: ExtractDeps = {}): Promise<AiResult<CircularFile>> {
   const upload = validateUpload({ contentType: input.contentType, size: input.bytes.byteLength });
   if (!upload.ok) return failure("unreadable_document", upload.reason);
   const type = upload.contentType;
   if (!MAGIC[type].every((b, i) => input.bytes[i] === b)) {
     return failure("unreadable_document", "That file does not look like a valid PDF, JPEG or PNG.");
   }
-
   const document = await documentOf(type, input.bytes, deps.readPages ?? extractDocumentPages);
   if ("ok" in document) return document;
+  return { ok: true, data: { bytes: input.bytes, contentType: type, document } };
+}
 
+// Reads one checked circular into a draft. The caller must have spent an AI run first. Every
+// step that can go wrong comes back as a failure, and the person is left with the manual form.
+export async function readCircular(file: CircularFile, deps: ExtractDeps = {}): Promise<AiResult<CircularReading>> {
+  const { bytes, contentType: type, document } = file;
   const sendText = document.hasTextLayer;
   if (sendText && document.pages.reduce((n, p) => n + p.text.length, 0) > MAX_CIRCULAR_CHARS) {
     return failure("unreadable_document", "That circular is too long to read. Enter the details by hand.");
   }
   const fileLimit = type === "application/pdf" ? MAX_MODEL_DOCUMENT_BYTES : MAX_MODEL_IMAGE_BYTES;
-  if (!sendText && input.bytes.byteLength > fileLimit) {
+  if (!sendText && bytes.byteLength > fileLimit) {
     return failure(
       "unreadable_document",
       `That file is too large for the AI to read (limit ${(fileLimit / 1024 / 1024).toFixed(1)} MB). Try a smaller scan, or enter the details by hand.`,
@@ -89,7 +97,7 @@ export async function extractCircular(
   const result = await withGuards(
     async (signal) => {
       const model = await loadModel("circular", deps.model);
-      const { output } = await generateText({
+      const { output, usage } = await generateText({
         model,
         instructions: INSTRUCTIONS,
         messages: [
@@ -102,7 +110,7 @@ export async function extractCircular(
                     type: "text",
                     text: "Read this scheme circular. It is an image or a scan, so also return its full text in transcript, page by page.",
                   },
-                  { type: "file", mediaType: type, data: { type: "data", data: input.bytes } },
+                  { type: "file", mediaType: type, data: { type: "data", data: bytes } },
                 ],
           },
         ],
@@ -111,12 +119,21 @@ export async function extractCircular(
         maxRetries: 0,
         abortSignal: signal,
       });
-      return normaliseReading(output);
+      return {
+        reading: normaliseReading(output),
+        usage: { inputTokens: usage.inputTokens ?? 0, outputTokens: usage.outputTokens ?? 0 },
+      };
     },
     { timeoutMs: deps.timeoutMs ?? TIMEOUTS_MS.circular, backoffMs: deps.backoffMs },
   );
   if (!result.ok) return result;
 
-  const reading = result.data;
-  return { ok: true, data: { reading, document, draft: buildDraft(reading, document) } };
+  const { reading, usage } = result.data;
+  return { ok: true, data: { reading, usage, document, draft: buildDraft(reading, document) } };
+}
+
+// Both steps in one call, for callers that have no use for the checked file on its own.
+export async function extractCircular(input: CircularInput, deps: ExtractDeps = {}): Promise<AiResult<CircularReading>> {
+  const file = await readCircularFile(input, deps);
+  return file.ok ? readCircular(file.data, deps) : file;
 }

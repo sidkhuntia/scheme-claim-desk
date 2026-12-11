@@ -19,6 +19,8 @@ const MESSAGES: Record<AiError, string> = {
   unreadable_document: "We could not read that document. Try a clearer scan, or enter the details by hand.",
 };
 
+export const messageFor = (code: AiError): string => MESSAGES[code];
+
 // Thrown by our own code inside a guarded call to choose the error code. Messages are fixed
 // strings: nothing from a model response or a document ever ends up in an error.
 export class AiFailure extends Error {

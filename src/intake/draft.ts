@@ -31,6 +31,9 @@ export type Draft = {
   type: SchemeType | "unsupported";
   fields: Partial<Record<FieldKey, DraftField>>;
   transcript: string | null;
+  // Set when the model read the circular and it describes a scheme type the app does not support.
+  // Absent on a circular that was never read.
+  readAs?: "other_type";
 };
 
 export type Ambiguity = { key: "valueBasis" | "combinable"; question: string };
@@ -100,7 +103,9 @@ function checkField(
 }
 
 export function buildDraft(reading: Reading, document: ExtractedDocument): Draft {
-  if (reading.type === "other") return { type: "unsupported", fields: {}, transcript: reading.transcript };
+  if (reading.type === "other") {
+    return { type: "unsupported", fields: {}, transcript: reading.transcript, readAs: "other_type" };
+  }
   const fields: Draft["fields"] = {};
   for (const [key, field] of Object.entries(reading.fields) as [FieldKey, NonNullable<Reading["fields"][FieldKey]>][]) {
     fields[key] = checkField(key, field, document, reading.transcript);

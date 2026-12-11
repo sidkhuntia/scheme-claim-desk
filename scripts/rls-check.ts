@@ -57,6 +57,8 @@ async function main() {
   const b = await signUp("b", password);
   const outsider = await signUp("o", password);
   const admin = adminClient();
+  // Counters left by other local runs would shift the quota checks.
+  await admin.from("ai_quota").delete().neq("scope", "");
   const authAdmin = createServerAdmin({ baseUrl: `${url}/auth` });
   const tenantA = id();
   const tenantB = id();

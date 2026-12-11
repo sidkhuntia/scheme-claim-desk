@@ -1,5 +1,5 @@
 $ tsx --conditions=react-server scripts/rls-check.ts
-users: rls-check-a-1796993091351@example.com, rls-check-b-1796993091823@example.com, rls-check-o-1796993092219@example.com
+users: rls-check-a-1796995083649@example.com, rls-check-b-1796995084111@example.com, rls-check-o-1796995084502@example.com
 
 PASS  service role creates two tenants
 PASS  service role adds A to tenant A and B to tenant B
