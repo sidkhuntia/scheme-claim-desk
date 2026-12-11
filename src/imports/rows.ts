@@ -56,6 +56,7 @@ export function parseRows(rows: readonly string[][], headerIndex: number, mappin
   const warnings: RowIssue[] = [];
   const lineNo = new Map<string, number>();
   const skipped = new Set<string>();
+  const vouchers = new Map<string, { date: string; retailerName: string }>();
 
   const cell = (row: readonly string[], f: keyof ColumnMapping) => (mapping[f] === null ? "" : (row[mapping[f]!] ?? "").trim());
 
@@ -104,6 +105,13 @@ export function parseRows(rows: readonly string[][], headerIndex: number, mappin
       issues.push({ row, message: `Row ${row}: ${problems.join("; ")}.` });
       return;
     }
+
+    const first = vouchers.get(voucherNo);
+    if (first && (first.date !== date || first.retailerName !== retailerName)) {
+      issues.push({ row, message: `Row ${row}: voucher ${voucherNo} already has a different date or retailer on an earlier row.` });
+      return;
+    }
+    vouchers.set(voucherNo, { date, retailerName });
 
     const worked = quantity * ratePaise;
     if (gross !== null && gross !== null && Math.abs(gross - worked) > 100) {

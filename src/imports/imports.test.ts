@@ -135,6 +135,16 @@ describe("parseRows", () => {
     expect(r.issues[1].message).toContain("rate");
   });
 
+  it("rejects a voucher whose lines disagree on the date or retailer", () => {
+    const r = parse(
+      ["01-10-2026", "A", "Sales", "INV-6", "X 100G", "1", "0", "100", "100", "0", "18"],
+      ["02-10-2026", "A", "Sales", "INV-6", "Y 100G", "1", "0", "100", "100", "0", "18"],
+      ["01-10-2026", "B", "Sales", "INV-6", "Z 100G", "1", "0", "100", "100", "0", "18"],
+    );
+    expect(r.lines).toHaveLength(1);
+    expect(r.issues.map((i) => i.row)).toEqual([3, 4]);
+  });
+
   it("warns when gross is not quantity times rate", () => {
     const r = parse(["01-10-2026", "A", "Sales", "INV-5", "X 100G", "2", "0", "100", "250", "0", "36"]);
     expect(r.lines).toHaveLength(1);

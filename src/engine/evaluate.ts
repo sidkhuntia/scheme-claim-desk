@@ -96,7 +96,13 @@ function whyNotApplicable(line: InvoiceLine, rules: ConfirmedRule[]): LineResult
       clause(before ? "validFrom" : "validTo", before ? rule.rule.validFrom : rule.rule.validTo),
     );
   }
-  const rule = rules.toSorted((a, b) => a.versionId.localeCompare(b.versionId))[0];
+  const closest = rules.toSorted(
+    (a, b) =>
+      Number(b.excludedSkuIds.includes(line.skuId)) - Number(a.excludedSkuIds.includes(line.skuId)) ||
+      b.rule.validTo.value.localeCompare(a.rule.validTo.value) ||
+      a.versionId.localeCompare(b.versionId),
+  );
+  const rule = closest[0];
   const excluded = rule.excludedSkuIds.includes(line.skuId);
   return rejected(
     line,

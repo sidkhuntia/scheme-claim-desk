@@ -15,6 +15,11 @@
 - 2026-12-11: SKU mapping is deterministic for now: every word of the circular's wording must be in the item's name (ignoring the brand's own name) and a pack size in the wording must equal the item's, with g, kg, ml and l compared in base units. A person can change any list. Lists a person chose are remembered per brand and start the next circular. The plan has a model suggest mappings that code then checks; that is not built yet (`checkSuggestion` is ready for it), so this is a flagged gap against the plan.
 - 2026-12-11: A circular upload with no model, no quota left or a failed read still saves the circular and opens the rule card empty with the reason, so the person can enter the rule by hand. Every model call is logged in `ai_call` with its tokens.
 - 2026-12-11: `pnpm intake-check` drives the local app through the catalogue import, a manual rule, a model reading of a PDF and of a photo, a new version, an unsupported circular and a second tenant. The readings are saved with the same code a real reading goes through; only the model call itself is replaced.
+- 2026-12-12: A register is read in code only. Columns are matched by header name; a layout a person confirmed is saved against a hash of its header row and recognised next time. For an unfamiliar layout a model may suggest the columns, but code checks every suggestion against the real headers and a failed or missing model leaves the manual choice.
+- 2026-12-12: Importing is idempotent on voucher number: a voucher already stored is skipped, so the same file twice changes nothing. Credit and return vouchers are skipped until credit notes are handled.
+- 2026-12-12: The evaluation uses the latest confirmed version of each scheme and keeps only the latest run for a distributor. Where a discount fits no rule, the reason names a rule that lists the item as excluded first, then the latest ending scheme, so the answer does not depend on record ids.
+- 2026-12-12: The daily check judges today's invoices against the same rules and the retailer's month to date, and only saves them after a second click.
+- 2026-12-12: `pnpm import-check` imports both sample layouts locally, runs the evaluation and compares status and reason counts to the golden file exactly.
 
 ## Aha moments
 

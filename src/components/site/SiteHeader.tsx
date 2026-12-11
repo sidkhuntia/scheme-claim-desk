@@ -14,7 +14,7 @@ export async function SiteHeader() {
           <Link href="/" className="font-sans text-xl font-extrabold tracking-[-0.03em] text-ink no-underline">
             Scheme Claim Desk
           </Link>
-          <nav aria-label="Main" className="order-last -mx-2 flex w-full items-center sm:order-none sm:mx-0 sm:w-auto sm:gap-2">
+          <nav aria-label="Main" className="order-last -mx-2 flex w-full flex-wrap items-center sm:order-none sm:mx-0 sm:w-auto sm:gap-2">
             {user ? (
               <>
                 <Link href="/dashboard" className={linkClass}>
@@ -22,6 +22,15 @@ export async function SiteHeader() {
                 </Link>
                 <Link href="/schemes" className={linkClass}>
                   Schemes
+                </Link>
+                <Link href="/invoices" className={linkClass}>
+                  Invoices
+                </Link>
+                <Link href="/results" className={linkClass}>
+                  Results
+                </Link>
+                <Link href="/daily" className={linkClass}>
+                  Daily check
                 </Link>
                 <Link href="/catalogue" className={linkClass}>
                   Catalogue

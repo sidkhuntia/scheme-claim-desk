@@ -55,6 +55,15 @@ describe("covered and excluded SKUs", () => {
     expect(r).toMatchObject({ status: "sku_not_covered", reason: "sku_excluded" });
   });
 
+  it("names the exclusion whichever rule of the brand comes first by id", () => {
+    const plain = flatRule({ versionId: "a-first", coveredSkuIds: ["s1"] });
+    const excluding = flatRule({ versionId: "z-last", coveredSkuIds: ["s1"], excludedSkuIds: ["s2"] });
+    for (const rules of [[plain, excluding], [excluding, plain]]) {
+      const [r] = only([line({ skuId: "s2", discountGivenPaise: 50_00 })], rules);
+      expect(r).toMatchObject({ status: "sku_not_covered", reason: "sku_excluded" });
+    }
+  });
+
   it("uses the excluded clause quote when the rule has one", () => {
     const base = flatRule({ excludedSkuIds: ["s2"] });
     const rule = { ...base, rule: { ...base.rule, excludedSkus: { value: ["50 g"], quote: "excluding 50 g packs", page: 2, source: "verified" as const } } };

@@ -1,8 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { adminClient, userClient } from "@/lib/db";
-import { resolveModelId } from "@/lib/ai/models";
+import { userClient } from "@/lib/db";
+import { logAiCall, type AiOutcome } from "@/lib/ai/log";
 import { consumeAiRun } from "@/lib/ai/quota";
 import type { AiError } from "@/lib/ai/result";
 import { requireTenant } from "@/lib/tenancy";
@@ -19,21 +19,10 @@ export type UploadState = { error?: string } | null;
 
 const blankDraft = (): Draft => ({ type: "unsupported", fields: {}, transcript: null });
 
-type Outcome = "ok" | "invalid_output" | "over_quota" | "error";
-const outcomeOf = (code: AiError): Outcome =>
-  code === "invalid_output" ? "invalid_output" : code === "limit_reached" ? "over_quota" : "error";
+const outcomeOf = (code: AiError) => (code === "invalid_output" ? "invalid_output" : code === "limit_reached" ? "over_quota" : "error") as AiOutcome;
 
-async function logCall(tenantId: string, userId: string, outcome: Outcome, usage = { inputTokens: 0, outputTokens: 0 }) {
-  await adminClient().from("ai_call").insert({
-    tenant_id: tenantId,
-    user_id: userId,
-    task: "circular_extraction",
-    model_id: resolveModelId("circular") ?? "not configured",
-    input_tokens: usage.inputTokens,
-    output_tokens: usage.outputTokens,
-    outcome,
-  });
-}
+const logCall = (tenantId: string, userId: string, outcome: AiOutcome, usage?: { inputTokens: number; outputTokens: number }) =>
+  logAiCall(tenantId, userId, "circular_extraction", outcome, usage);
 
 async function archive(tenantId: string, circularId: string, file: { contentType: string; bytes: Uint8Array }) {
   if (!process.env.BUCKET_NAME) return null;
