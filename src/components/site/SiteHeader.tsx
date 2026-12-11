@@ -10,15 +10,21 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-paper">
       <div className="px-4 sm:px-6">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 py-2 sm:h-16 sm:py-0">
           <Link href="/" className="font-sans text-xl font-extrabold tracking-[-0.03em] text-ink no-underline">
             Scheme Claim Desk
           </Link>
-          <nav aria-label="Main" className="flex items-center sm:gap-2">
+          <nav aria-label="Main" className="order-last -mx-2 flex w-full items-center sm:order-none sm:mx-0 sm:w-auto sm:gap-2">
             {user ? (
               <>
                 <Link href="/dashboard" className={linkClass}>
                   Dashboard
+                </Link>
+                <Link href="/schemes" className={linkClass}>
+                  Schemes
+                </Link>
+                <Link href="/catalogue" className={linkClass}>
+                  Catalogue
                 </Link>
                 <form action={signOut}>
                   <button type="submit" className={`${linkClass} cursor-pointer bg-transparent`}>

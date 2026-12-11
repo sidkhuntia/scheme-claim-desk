@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     AMPLIFY_BACKEND_URL: process.env.AMPLIFY_BACKEND_URL,
     AMPLIFY_BACKEND_PUBLISHABLE_KEY: process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY,
   },
+  // Circulars are uploaded through a server action; the app's own upload limit is 10 MB.
+  experimental: { serverActions: { bodySizeLimit: "11mb" } },
   turbopack: {
     rules: {
       "*.css": {

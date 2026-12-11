@@ -227,3 +227,29 @@ describe("getObjectBytes", () => {
     expect(await createStorage({ client, bucket: "b" }).getObjectBytes(KEY)).toEqual({ ok: false, reason: "failed" });
   });
 });
+
+describe("putObject and presignDownload", () => {
+  it("stores bytes under the key with the content type", async () => {
+    const { client, send } = fakeClient();
+    send.mockResolvedValue({} as never);
+    const storage = createStorage({ client, bucket: "b", region: "ap-south-1" });
+    expect(await storage.putObject(KEY, "application/pdf", new Uint8Array([1, 2, 3]))).toBe(true);
+    const command = send.mock.calls[0][0] as { input: { Bucket: string; Key: string; ContentType: string } };
+    expect(command.input).toMatchObject({ Bucket: "b", Key: KEY, ContentType: "application/pdf" });
+  });
+
+  it("reports a failed put instead of throwing", async () => {
+    const { client, send } = fakeClient();
+    send.mockRejectedValue(s3Error("AccessDenied", 403));
+    const storage = createStorage({ client, bucket: "b", region: "ap-south-1" });
+    expect(await storage.putObject(KEY, "application/pdf", new Uint8Array([1]))).toBe(false);
+  });
+
+  it("signs a short-lived download link for the key", async () => {
+    const { client } = fakeClient();
+    const storage = createStorage({ client, bucket: "b", region: "ap-south-1" });
+    const url = new URL(await storage.presignDownload(KEY));
+    expect(url.pathname).toContain(KEY);
+    expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
+  });
+});

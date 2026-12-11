@@ -131,7 +131,23 @@ export function createStorage(options: StorageOptions = {}) {
     }
   }
 
-  return { presignUpload, getObjectBytes, deleteObject, objectExists };
+  // For files the server already holds (an upload that came through a server action).
+  async function putObject(key: string, contentType: string, bytes: Uint8Array): Promise<boolean> {
+    try {
+      await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType, Body: bytes }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function presignDownload(key: string): Promise<string> {
+    return getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), {
+      expiresIn: PRESIGN_EXPIRES_SECONDS,
+    });
+  }
+
+  return { presignUpload, getObjectBytes, deleteObject, objectExists, putObject, presignDownload };
 }
 
 export type Storage = ReturnType<typeof createStorage>;

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { EXCLUSION, SLAB_RULE, pagesOf, threePageDocument } from "./__fixtures__/document";
 import { dropPageFurniture } from "./furniture";
-import { verifyQuote } from "./verify";
+import { normalize } from "./normalize";
+import { locateQuote, searchablePages, verifyQuote } from "./verify";
 
 const found = (page: number, endPage = page) => ({ verified: true, page, endPage });
 const missing = { verified: false, reason: "not_found" };
@@ -195,5 +196,34 @@ describe("dropPageFurniture", () => {
   it("does not treat a line that repeats on only a minority of pages as furniture", () => {
     const pages = pagesOf("Note\nbody a", "body b", "body c", "body d").pages;
     expect(text(dropPageFurniture(pages))[0]).toBe("Note\nbody a");
+  });
+});
+
+describe("locateQuote", () => {
+  it("returns offsets into the page text the quote was found in", () => {
+    const policy = pagesOf("intro text", `Section 4. ${EXCLUSION} More.`);
+    const located = locateQuote(EXCLUSION, policy);
+    if (!located.found) throw new Error("not found");
+    const page = searchablePages(policy).find((p) => p.page === located.span.page)!;
+    expect(normalize(page.text.slice(located.span.start, located.span.end))).toBe(normalize(EXCLUSION));
+  });
+
+  it("points at a quote found only after dropping hyphens", () => {
+    const policy = pagesOf("Packs are valid for non-returnable packs only.");
+    const located = locateQuote("valid for nonreturnable packs", policy);
+    expect(located.found).toBe(true);
+  });
+
+  it("cuts a quote that runs onto the next page at the page end", () => {
+    const located = locateQuote(EXCLUSION, threePageDocument);
+    if (!located.found) throw new Error("not found");
+    expect(located.span.endPage).toBeGreaterThan(located.span.page);
+    const page = searchablePages(threePageDocument).find((p) => p.page === located.span.page)!;
+    expect(located.span.end).toBe(page.text.length);
+  });
+
+  it("gives the reason when it finds nothing", () => {
+    const policy = pagesOf("intro text");
+    expect(locateQuote("nothing like this", policy)).toEqual({ found: false, reason: "not_found" });
   });
 });
