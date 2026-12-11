@@ -1,5 +1,5 @@
 import { normalize } from "./normalize";
-import type { PolicyPage } from "./types";
+import type { DocumentPage } from "./types";
 
 const EDGE_LINES = 3;
 const BARE_PAGE_NUMBER = /^(?:page\s+)?\d{1,4}(?:\s*(?:of|\/)\s*\d{1,4})?$/i;
@@ -18,7 +18,7 @@ const isEdge = (i: number, length: number) => i < EDGE_LINES || i >= length - ED
 // Drops running headers and footers (an edge line whose signature appears at
 // the edge of more than half the pages) and a bare page number on the first
 // or last line. Only edge lines are ever touched.
-export function dropPageFurniture(pages: PolicyPage[]): PolicyPage[] {
+export function dropPageFurniture(pages: DocumentPage[]): DocumentPage[] {
   const perPage = pages.map((p) => linesOf(p.text));
 
   const edgePages = new Map<string, number>();

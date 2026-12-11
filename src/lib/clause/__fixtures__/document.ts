@@ -1,6 +1,6 @@
-import type { ExtractedPolicy } from "../types";
+import type { ExtractedDocument } from "../types";
 
-export const policyOf = (...pages: string[]): ExtractedPolicy => ({
+export const pagesOf = (...pages: string[]): ExtractedDocument => ({
   pages: pages.map((text, i) => ({ page: i + 1, text })),
   hasTextLayer: true,
 });
@@ -13,7 +13,7 @@ export const EXCLUSION =
 
 // Three pages with a running header, a "Page N of 3" footer, and a clause
 // that runs from page 1 onto page 2.
-export const threePagePolicy = policyOf(
+export const threePageDocument = pagesOf(
   [
     "Sunrise Biscuits - Scheme Circular",
     "Section 4: Exclusions",

@@ -1,0 +1,509 @@
+{
+  "description": "What a correct reading of each circular gives: its text per page, and the typed rule with a quote for every field. Used as the recorded fixture for the AI layer.",
+  "circulars": [
+    {
+      "id": "sun-dec-slab",
+      "file": "sunrise-dec-slab.pdf",
+      "pages": [
+        "Sunrise Biscuits Pvt Ltd\nTrade Circular SB/TC/2026/118 dated 24 November 2026\nTo: All Distributors, Maharashtra\nDecember 2026 Slab Discount Scheme\nScheme Code SUN-DEC-SLAB\nWe are pleased to announce a monthly slab discount for retailers on Glucose Biscuit and Marie Gold, all pack sizes excluding 50 g packs.\nScheme period: 1 December 2026 to 31 December 2026, both days included.\nRetailer net purchase in the month Discount\nRs 50,000 and above 2% on net value\nRs 1,00,000 and above 3% on net value",
+        "Terms and conditions\n1. The slab is on net value before GST of Glucose Biscuit and Marie Gold purchased by a retailer in the calendar month.\n2. This scheme is not valid with any other ongoing scheme.\n3. The discount must be passed on the retailer invoice. Distributors may submit claims with retailer-wise details by 15 January 2027.\n4. Claims without the retailer-wise support sheet will not be processed.\nFor Sunrise Biscuits Pvt Ltd, Regional Sales Manager\nSample document for Scheme Claim Desk. The company, the people and every number in it are invented."
+      ],
+      "schemes": [
+        {
+          "schemeCode": "SUN-DEC-SLAB",
+          "version": 1,
+          "rule": {
+            "type": "slab_monthly_value",
+            "schemeCode": {
+              "value": "SUN-DEC-SLAB",
+              "quote": "Scheme Code SUN-DEC-SLAB",
+              "page": 1,
+              "source": "verified"
+            },
+            "validFrom": {
+              "value": "2026-12-01",
+              "quote": "1 December 2026 to 31 December 2026",
+              "page": 1,
+              "source": "verified"
+            },
+            "validTo": {
+              "value": "2026-12-31",
+              "quote": "1 December 2026 to 31 December 2026",
+              "page": 1,
+              "source": "verified"
+            },
+            "coveredSkus": {
+              "value": [
+                "Glucose Biscuit",
+                "Marie Gold"
+              ],
+              "quote": "Glucose Biscuit and Marie Gold, all pack sizes",
+              "page": 1,
+              "source": "verified"
+            },
+            "excludedSkus": {
+              "value": [
+                "50 g packs"
+              ],
+              "quote": "all pack sizes excluding 50 g packs",
+              "page": 1,
+              "source": "verified"
+            },
+            "claimDeadline": {
+              "value": "2027-01-15",
+              "quote": "claims with retailer-wise details by 15 January 2027",
+              "page": 2,
+              "source": "verified"
+            },
+            "combinable": {
+              "value": false,
+              "quote": "not valid with any other ongoing scheme",
+              "page": 2,
+              "source": "verified"
+            },
+            "valueBasis": {
+              "value": "pre_gst",
+              "quote": "net value before GST",
+              "page": 2,
+              "source": "verified"
+            },
+            "slabs": {
+              "value": [
+                {
+                  "minPaise": 5000000,
+                  "percentBp": 200
+                },
+                {
+                  "minPaise": 10000000,
+                  "percentBp": 300
+                }
+              ],
+              "quote": "Rs 50,000 and above 2% on net value Rs 1,00,000 and above 3% on net value",
+              "page": 1,
+              "source": "verified"
+            }
+          },
+          "covered": [
+            {
+              "circularText": "Glucose Biscuit",
+              "skuIds": [
+                "SUN-GLUBIS-50G",
+                "SUN-GLUBIS-100G",
+                "SUN-GLUBIS-200G",
+                "SUN-GLUBIS-500G"
+              ]
+            },
+            {
+              "circularText": "Marie Gold",
+              "skuIds": [
+                "SUN-MARGOL-50G",
+                "SUN-MARGOL-100G",
+                "SUN-MARGOL-250G",
+                "SUN-MARGOL-500G"
+              ]
+            }
+          ],
+          "excluded": [
+            {
+              "circularText": "50 g packs",
+              "skuIds": [
+                "SUN-GLUBIS-50G",
+                "SUN-MARGOL-50G"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kir-dw-q4",
+      "file": "kiran-dishwash-q4.jpg",
+      "pages": [
+        "Kiran Home Care Ltd\nScheme Circular KHC/DW/Q4/07 dated 28 September 2026\nTo: All Distributors, Nashik Region\nDish Wash Range: Quarter 4 Trade Discount\nScheme Code KIR-DW-Q4\nKiran Dish Wash Liquid and Kiran Dish Wash Bar, all packs, get 4% discount on invoice value.\nValid from 1 October 2026 till 31 December 2026.\nDistributors must pass the discount to retailers on the invoice.\nClaims to be filed within 30 days of the scheme end with retailer-wise details.\nSample document for Scheme Claim Desk. The company, the people and every number in it are invented."
+      ],
+      "schemes": [
+        {
+          "schemeCode": "KIR-DW-Q4",
+          "version": 1,
+          "rule": {
+            "type": "flat_percent",
+            "schemeCode": {
+              "value": "KIR-DW-Q4",
+              "quote": "Scheme Code KIR-DW-Q4",
+              "page": 1,
+              "source": "verified"
+            },
+            "validFrom": {
+              "value": "2026-10-01",
+              "quote": "Valid from 1 October 2026 till 31 December 2026",
+              "page": 1,
+              "source": "verified"
+            },
+            "validTo": {
+              "value": "2026-12-31",
+              "quote": "Valid from 1 October 2026 till 31 December 2026",
+              "page": 1,
+              "source": "verified"
+            },
+            "coveredSkus": {
+              "value": [
+                "Kiran Dish Wash Liquid",
+                "Kiran Dish Wash Bar"
+              ],
+              "quote": "Kiran Dish Wash Liquid and Kiran Dish Wash Bar, all packs",
+              "page": 1,
+              "source": "verified"
+            },
+            "claimDeadline": {
+              "value": "2027-01-30",
+              "quote": "within 30 days of the scheme end",
+              "page": 1,
+              "source": "user"
+            },
+            "valueBasis": {
+              "value": "pre_gst",
+              "quote": "discount on invoice value",
+              "page": 1,
+              "source": "user"
+            },
+            "percentBp": {
+              "value": 400,
+              "quote": "4% discount on invoice value",
+              "page": 1,
+              "source": "verified"
+            }
+          },
+          "covered": [
+            {
+              "circularText": "Kiran Dish Wash Liquid",
+              "skuIds": [
+                "KIR-DISWASLIQ-250ML",
+                "KIR-DISWASLIQ-500ML",
+                "KIR-DISWASLIQ-1L",
+                "KIR-DISWASLIQ-5L"
+              ]
+            },
+            {
+              "circularText": "Kiran Dish Wash Bar",
+              "skuIds": [
+                "KIR-DISWASBAR-130G",
+                "KIR-DISWASBAR-300G"
+              ]
+            }
+          ],
+          "excluded": []
+        }
+      ]
+    },
+    {
+      "id": "nir-ghee-b10g1",
+      "file": "nirmal-ghee-buy10-get1.pdf",
+      "pages": [
+        "Nirmal Dairy Products Ltd\nCircular ND/TS/2026/041 dated 25 September 2026\nTo: All Distributors, Maharashtra\nBuy 10 Get 1 Free on Nirmal Pure Ghee 500 ml\nScheme Code NIR-GHEE-B10G1\nOn every 10 packs of Nirmal Pure Ghee 500 ml billed to a retailer, 1 pack is given free on the same invoice.\nThe scheme runs from 1 October 2026 to 27 December 2026.\nFree goods are billed at zero value on the invoice line. Claims by 10 January 2027.\nSample document for Scheme Claim Desk. The company, the people and every number in it are invented."
+      ],
+      "schemes": [
+        {
+          "schemeCode": "NIR-GHEE-B10G1",
+          "version": 1,
+          "rule": {
+            "type": "free_goods",
+            "schemeCode": {
+              "value": "NIR-GHEE-B10G1",
+              "quote": "Scheme Code NIR-GHEE-B10G1",
+              "page": 1,
+              "source": "verified"
+            },
+            "validFrom": {
+              "value": "2026-10-01",
+              "quote": "from 1 October 2026 to 27 December 2026",
+              "page": 1,
+              "source": "verified"
+            },
+            "validTo": {
+              "value": "2026-12-27",
+              "quote": "from 1 October 2026 to 27 December 2026",
+              "page": 1,
+              "source": "verified"
+            },
+            "coveredSkus": {
+              "value": [
+                "Nirmal Pure Ghee 500 ml"
+              ],
+              "quote": "Nirmal Pure Ghee 500 ml",
+              "page": 1,
+              "source": "verified"
+            },
+            "claimDeadline": {
+              "value": "2027-01-10",
+              "quote": "Claims by 10 January 2027",
+              "page": 1,
+              "source": "verified"
+            },
+            "buyQty": {
+              "value": 10,
+              "quote": "every 10 packs of Nirmal Pure Ghee 500 ml billed to a retailer, 1 pack is given free",
+              "page": 1,
+              "source": "verified"
+            },
+            "freeQty": {
+              "value": 1,
+              "quote": "every 10 packs of Nirmal Pure Ghee 500 ml billed to a retailer, 1 pack is given free",
+              "page": 1,
+              "source": "verified"
+            }
+          },
+          "covered": [
+            {
+              "circularText": "Nirmal Pure Ghee 500 ml",
+              "skuIds": [
+                "NIR-PURGHE-500ML"
+              ]
+            }
+          ],
+          "excluded": []
+        }
+      ]
+    },
+    {
+      "id": "sun-oct-12",
+      "file": "sunrise-cream-nov-OLD.pdf",
+      "pages": [
+        "Sunrise Biscuits Pvt Ltd\nTrade Circular SB/TC/2026/097 dated 26 October 2026\nTo: All Distributors, Maharashtra\nNovember 2026 Cream Sandwich Scheme\nScheme Code SUN-OCT-12\nCream Sandwich, all pack sizes, flat 3% discount on net value before GST.\nScheme period: 1 November 2026 to 30 November 2026.\nSample document for Scheme Claim Desk. The company, the people and every number in it are invented."
+      ],
+      "schemes": [
+        {
+          "schemeCode": "SUN-OCT-12",
+          "version": 2,
+          "rule": {
+            "type": "flat_percent",
+            "schemeCode": {
+              "value": "SUN-OCT-12",
+              "quote": "Scheme Code SUN-OCT-12",
+              "page": 1,
+              "source": "verified"
+            },
+            "validFrom": {
+              "value": "2026-11-01",
+              "quote": "1 November 2026 to 30 November 2026",
+              "page": 1,
+              "source": "verified"
+            },
+            "validTo": {
+              "value": "2026-11-08",
+              "quote": "Scheme Code SUN-OCT-12 stands withdrawn with effect from 9 November 2026",
+              "page": 1,
+              "source": "user"
+            },
+            "coveredSkus": {
+              "value": [
+                "Cream Sandwich"
+              ],
+              "quote": "Cream Sandwich, all pack sizes",
+              "page": 1,
+              "source": "verified"
+            },
+            "valueBasis": {
+              "value": "pre_gst",
+              "quote": "net value before GST",
+              "page": 1,
+              "source": "verified"
+            },
+            "percentBp": {
+              "value": 300,
+              "quote": "flat 3% discount on net value before GST",
+              "page": 1,
+              "source": "verified"
+            }
+          },
+          "covered": [
+            {
+              "circularText": "Cream Sandwich",
+              "skuIds": [
+                "SUN-CRESAN-60G",
+                "SUN-CRESAN-120G",
+                "SUN-CRESAN-250G"
+              ]
+            }
+          ],
+          "excluded": []
+        }
+      ]
+    },
+    {
+      "id": "sun-nov-14",
+      "file": "sunrise-cream-nov-REVISED.pdf",
+      "pages": [
+        "Sunrise Biscuits Pvt Ltd\nTrade Circular SB/TC/2026/103 dated 8 November 2026\nTo: All Distributors, Maharashtra\nRevised November 2026 Cream Sandwich Scheme\nRevised Scheme Code SUN-NOV-14\nThis circular supersedes Scheme Code SUN-OCT-12. Scheme Code SUN-OCT-12 stands withdrawn with effect from 9 November 2026.\nCream Sandwich, all pack sizes, flat 4% discount on net value before GST.\nScheme period: 9 November 2026 to 30 November 2026. Distributors may file claims by 10 December 2026.\nSample document for Scheme Claim Desk. The company, the people and every number in it are invented."
+      ],
+      "schemes": [
+        {
+          "schemeCode": "SUN-NOV-14",
+          "version": 1,
+          "rule": {
+            "type": "flat_percent",
+            "schemeCode": {
+              "value": "SUN-NOV-14",
+              "quote": "Scheme Code SUN-NOV-14",
+              "page": 1,
+              "source": "verified"
+            },
+            "validFrom": {
+              "value": "2026-11-09",
+              "quote": "9 November 2026 to 30 November 2026",
+              "page": 1,
+              "source": "verified"
+            },
+            "validTo": {
+              "value": "2026-11-30",
+              "quote": "9 November 2026 to 30 November 2026",
+              "page": 1,
+              "source": "verified"
+            },
+            "coveredSkus": {
+              "value": [
+                "Cream Sandwich"
+              ],
+              "quote": "Cream Sandwich, all pack sizes",
+              "page": 1,
+              "source": "verified"
+            },
+            "claimDeadline": {
+              "value": "2026-12-10",
+              "quote": "claims by 10 December 2026",
+              "page": 1,
+              "source": "verified"
+            },
+            "valueBasis": {
+              "value": "pre_gst",
+              "quote": "net value before GST",
+              "page": 1,
+              "source": "verified"
+            },
+            "percentBp": {
+              "value": 400,
+              "quote": "flat 4% discount on net value before GST",
+              "page": 1,
+              "source": "verified"
+            }
+          },
+          "covered": [
+            {
+              "circularText": "Cream Sandwich",
+              "skuIds": [
+                "SUN-CRESAN-60G",
+                "SUN-CRESAN-120G",
+                "SUN-CRESAN-250G"
+              ]
+            }
+          ],
+          "excluded": []
+        }
+      ]
+    },
+    {
+      "id": "kir-det-slab",
+      "file": "kiran-detergent-slab.pdf",
+      "pages": [
+        "Kiran Home Care Ltd\nScheme Circular KHC/PW/Q4/02 dated 30 September 2026\nTo: All Distributors, Nashik Region\nPower Wash Monthly Slab Discount\nScheme Code KIR-DET-SLAB\nRetailers buying Power Wash Detergent Powder and Power Wash Detergent Bar, all packs, earn a monthly slab discount.\nScheme period: 1 October 2026 to 31 December 2026.\nMonthly net purchase (excluding GST) Discount\nRs 30,000 and above 2.5% on net value\nRs 75,000 and above 4% on net value\nClaims by 15 January 2027.\nSample document for Scheme Claim Desk. The company, the people and every number in it are invented."
+      ],
+      "schemes": [
+        {
+          "schemeCode": "KIR-DET-SLAB",
+          "version": 1,
+          "rule": {
+            "type": "slab_monthly_value",
+            "schemeCode": {
+              "value": "KIR-DET-SLAB",
+              "quote": "Scheme Code KIR-DET-SLAB",
+              "page": 1,
+              "source": "verified"
+            },
+            "validFrom": {
+              "value": "2026-10-01",
+              "quote": "1 October 2026 to 31 December 2026",
+              "page": 1,
+              "source": "verified"
+            },
+            "validTo": {
+              "value": "2026-12-31",
+              "quote": "1 October 2026 to 31 December 2026",
+              "page": 1,
+              "source": "verified"
+            },
+            "coveredSkus": {
+              "value": [
+                "Power Wash Detergent Powder",
+                "Power Wash Detergent Bar"
+              ],
+              "quote": "Power Wash Detergent Powder and Power Wash Detergent Bar, all packs",
+              "page": 1,
+              "source": "verified"
+            },
+            "claimDeadline": {
+              "value": "2027-01-15",
+              "quote": "Claims by 15 January 2027",
+              "page": 1,
+              "source": "verified"
+            },
+            "valueBasis": {
+              "value": "pre_gst",
+              "quote": "excluding GST",
+              "page": 1,
+              "source": "verified"
+            },
+            "slabs": {
+              "value": [
+                {
+                  "minPaise": 3000000,
+                  "percentBp": 250
+                },
+                {
+                  "minPaise": 7500000,
+                  "percentBp": 400
+                }
+              ],
+              "quote": "Rs 30,000 and above 2.5% on net value Rs 75,000 and above 4% on net value",
+              "page": 1,
+              "source": "verified"
+            }
+          },
+          "covered": [
+            {
+              "circularText": "Power Wash Detergent Powder",
+              "skuIds": [
+                "KIR-POWWASDETPOW-500G",
+                "KIR-POWWASDETPOW-1KG",
+                "KIR-POWWASDETPOW-2KG",
+                "KIR-POWWASDETPOW-4KG"
+              ]
+            },
+            {
+              "circularText": "Power Wash Detergent Bar",
+              "skuIds": [
+                "KIR-POWWASDETBAR-200G",
+                "KIR-POWWASDETBAR-400G"
+              ]
+            }
+          ],
+          "excluded": []
+        }
+      ]
+    },
+    {
+      "id": "nir-display",
+      "file": "nirmal-freezer-display-contest.pdf",
+      "pages": [
+        "Nirmal Dairy Products Ltd\nCircular ND/TS/2026/052 dated 1 October 2026\nTo: All Distributors, Maharashtra\nFreezer Display Contest\nScheme Code NIR-FRZ-DISP\nRetailers with a Nirmal-branded freezer holding at least 80% Nirmal stock earn Rs 2,000 per outlet per month, verified by a dated photo.\nScheme period: 1 October 2026 to 31 December 2026.\nSample document for Scheme Claim Desk. The company, the people and every number in it are invented."
+      ],
+      "schemes": [
+        {
+          "schemeCode": "NIR-FRZ-DISP",
+          "version": 1,
+          "rule": null,
+          "covered": [],
+          "excluded": []
+        }
+      ]
+    }
+  ]
+}

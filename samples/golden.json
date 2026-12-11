@@ -1,0 +1,937 @@
+{
+  "description": "Expected engine output for the sample data. plantedErrors come from the generator; the rest is the engine's own output, committed so changes show as a diff.",
+  "historyThrough": "2026-12-27",
+  "today": "2026-12-28",
+  "historyLines": 3274,
+  "statusCounts": {
+    "below_slab/below_buy_qty": 55,
+    "below_slab/below_lowest_slab": 198,
+    "benefit_mismatch/given_below_slab": 9,
+    "benefit_mismatch/over_given": 5,
+    "benefit_mismatch/under_given": 11,
+    "benefit_mismatch/wrong_slab": 20,
+    "not_evaluated/no_applicable_rule": 2121,
+    "outside_window/after_end": 6,
+    "qualifies/matches_rule": 836,
+    "sku_not_covered/sku_excluded": 8,
+    "sku_not_covered/sku_not_in_scheme": 5
+  },
+  "plantedErrors": [
+    {
+      "lineKey": "INV-1926#1",
+      "kind": "after_end",
+      "status": "outside_window",
+      "reason": "after_end",
+      "expectedPaise": 0,
+      "givenPaise": 11760,
+      "scheme": "SUN-NOV-14"
+    },
+    {
+      "lineKey": "INV-1928#1",
+      "kind": "after_end",
+      "status": "outside_window",
+      "reason": "after_end",
+      "expectedPaise": 0,
+      "givenPaise": 15680,
+      "scheme": "SUN-NOV-14"
+    },
+    {
+      "lineKey": "INV-1933#1",
+      "kind": "after_end",
+      "status": "outside_window",
+      "reason": "after_end",
+      "expectedPaise": 0,
+      "givenPaise": 35280,
+      "scheme": "SUN-NOV-14"
+    },
+    {
+      "lineKey": "INV-1950#1",
+      "kind": "after_end",
+      "status": "outside_window",
+      "reason": "after_end",
+      "expectedPaise": 0,
+      "givenPaise": 35280,
+      "scheme": "SUN-NOV-14"
+    },
+    {
+      "lineKey": "INV-1955#1",
+      "kind": "after_end",
+      "status": "outside_window",
+      "reason": "after_end",
+      "expectedPaise": 0,
+      "givenPaise": 31360,
+      "scheme": "SUN-NOV-14"
+    },
+    {
+      "lineKey": "INV-1958#1",
+      "kind": "after_end",
+      "status": "outside_window",
+      "reason": "after_end",
+      "expectedPaise": 0,
+      "givenPaise": 15680,
+      "scheme": "SUN-NOV-14"
+    },
+    {
+      "lineKey": "INV-1740#1",
+      "kind": "outdated_scheme_rate",
+      "status": "benefit_mismatch",
+      "reason": "under_given",
+      "expectedPaise": 32160,
+      "givenPaise": 24120,
+      "scheme": "SUN-NOV-14"
+    },
+    {
+      "lineKey": "INV-1818#1",
+      "kind": "outdated_scheme_rate",
+      "status": "benefit_mismatch",
+      "reason": "under_given",
+      "expectedPaise": 31360,
+      "givenPaise": 23520,
+      "scheme": "SUN-NOV-14"
+    },
+    {
+      "lineKey": "INV-1827#1",
+      "kind": "outdated_scheme_rate",
+      "status": "benefit_mismatch",
+      "reason": "under_given",
+      "expectedPaise": 19600,
+      "givenPaise": 14700,
+      "scheme": "SUN-NOV-14"
+    },
+    {
+      "lineKey": "INV-1800#3",
+      "kind": "outdated_scheme_rate",
+      "status": "benefit_mismatch",
+      "reason": "under_given",
+      "expectedPaise": 32160,
+      "givenPaise": 24120,
+      "scheme": "SUN-NOV-14"
+    },
+    {
+      "lineKey": "INV-1841#2",
+      "kind": "outdated_scheme_rate",
+      "status": "benefit_mismatch",
+      "reason": "under_given",
+      "expectedPaise": 72360,
+      "givenPaise": 54270,
+      "scheme": "SUN-NOV-14"
+    },
+    {
+      "lineKey": "INV-1728#2",
+      "kind": "outdated_scheme_rate",
+      "status": "benefit_mismatch",
+      "reason": "under_given",
+      "expectedPaise": 27440,
+      "givenPaise": 20580,
+      "scheme": "SUN-NOV-14"
+    },
+    {
+      "lineKey": "INV-1941#2",
+      "kind": "excluded_pack",
+      "status": "sku_not_covered",
+      "reason": "sku_excluded",
+      "expectedPaise": 0,
+      "givenPaise": 24320,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2048#2",
+      "kind": "excluded_pack",
+      "status": "sku_not_covered",
+      "reason": "sku_excluded",
+      "expectedPaise": 0,
+      "givenPaise": 20000,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2006#1",
+      "kind": "excluded_pack",
+      "status": "sku_not_covered",
+      "reason": "sku_excluded",
+      "expectedPaise": 0,
+      "givenPaise": 29640,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-1968#3",
+      "kind": "excluded_pack",
+      "status": "sku_not_covered",
+      "reason": "sku_excluded",
+      "expectedPaise": 0,
+      "givenPaise": 4000,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2119#4",
+      "kind": "excluded_pack",
+      "status": "sku_not_covered",
+      "reason": "sku_excluded",
+      "expectedPaise": 0,
+      "givenPaise": 16000,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2245#4",
+      "kind": "excluded_pack",
+      "status": "sku_not_covered",
+      "reason": "sku_excluded",
+      "expectedPaise": 0,
+      "givenPaise": 14400,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2280#1",
+      "kind": "excluded_pack",
+      "status": "sku_not_covered",
+      "reason": "sku_excluded",
+      "expectedPaise": 0,
+      "givenPaise": 31160,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2240#1",
+      "kind": "excluded_pack",
+      "status": "sku_not_covered",
+      "reason": "sku_excluded",
+      "expectedPaise": 0,
+      "givenPaise": 30400,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-1753#1",
+      "kind": "sku_not_in_scheme",
+      "status": "sku_not_covered",
+      "reason": "sku_not_in_scheme",
+      "expectedPaise": 0,
+      "givenPaise": 10720,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-1455#2",
+      "kind": "sku_not_in_scheme",
+      "status": "sku_not_covered",
+      "reason": "sku_not_in_scheme",
+      "expectedPaise": 0,
+      "givenPaise": 40800,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-1302#2",
+      "kind": "sku_not_in_scheme",
+      "status": "sku_not_covered",
+      "reason": "sku_not_in_scheme",
+      "expectedPaise": 0,
+      "givenPaise": 20400,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-1591#3",
+      "kind": "sku_not_in_scheme",
+      "status": "sku_not_covered",
+      "reason": "sku_not_in_scheme",
+      "expectedPaise": 0,
+      "givenPaise": 20400,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-1301#2",
+      "kind": "sku_not_in_scheme",
+      "status": "sku_not_covered",
+      "reason": "sku_not_in_scheme",
+      "expectedPaise": 0,
+      "givenPaise": 20400,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-2099#2",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 63000,
+      "givenPaise": 94500,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2283#3",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 65200,
+      "givenPaise": 97800,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2127#2",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 23040,
+      "givenPaise": 34560,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2127#3",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 19560,
+      "givenPaise": 29340,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2157#1",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 13040,
+      "givenPaise": 19560,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2157#2",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 21600,
+      "givenPaise": 32400,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2157#3",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 6300,
+      "givenPaise": 9450,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2200#2",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 7920,
+      "givenPaise": 11880,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2265#1",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 37800,
+      "givenPaise": 56700,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2265#2",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 29520,
+      "givenPaise": 44280,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2071#2",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 45640,
+      "givenPaise": 68460,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2194#3",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 58680,
+      "givenPaise": 88020,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-1951#3",
+      "kind": "given_below_slab",
+      "status": "benefit_mismatch",
+      "reason": "given_below_slab",
+      "expectedPaise": 0,
+      "givenPaise": 13120,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-1969#2",
+      "kind": "given_below_slab",
+      "status": "benefit_mismatch",
+      "reason": "given_below_slab",
+      "expectedPaise": 0,
+      "givenPaise": 9840,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-1986#1",
+      "kind": "given_below_slab",
+      "status": "benefit_mismatch",
+      "reason": "given_below_slab",
+      "expectedPaise": 0,
+      "givenPaise": 25200,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2063#1",
+      "kind": "given_below_slab",
+      "status": "benefit_mismatch",
+      "reason": "given_below_slab",
+      "expectedPaise": 0,
+      "givenPaise": 12600,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2023#2",
+      "kind": "given_below_slab",
+      "status": "benefit_mismatch",
+      "reason": "given_below_slab",
+      "expectedPaise": 0,
+      "givenPaise": 15840,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2023#3",
+      "kind": "given_below_slab",
+      "status": "benefit_mismatch",
+      "reason": "given_below_slab",
+      "expectedPaise": 0,
+      "givenPaise": 20160,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2098#2",
+      "kind": "given_below_slab",
+      "status": "benefit_mismatch",
+      "reason": "given_below_slab",
+      "expectedPaise": 0,
+      "givenPaise": 32800,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2178#1",
+      "kind": "given_below_slab",
+      "status": "benefit_mismatch",
+      "reason": "given_below_slab",
+      "expectedPaise": 0,
+      "givenPaise": 13120,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-2178#4",
+      "kind": "given_below_slab",
+      "status": "benefit_mismatch",
+      "reason": "given_below_slab",
+      "expectedPaise": 0,
+      "givenPaise": 7920,
+      "scheme": "SUN-DEC-SLAB"
+    },
+    {
+      "lineKey": "INV-1566#1",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 21400,
+      "givenPaise": 34240,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-1804#1",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 22100,
+      "givenPaise": 35360,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-1804#2",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 14750,
+      "givenPaise": 23600,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-1853#3",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 17700,
+      "givenPaise": 28320,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-1792#2",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 20650,
+      "givenPaise": 33040,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-1792#3",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 41000,
+      "givenPaise": 65600,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-1867#1",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 35100,
+      "givenPaise": 56160,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-1867#2",
+      "kind": "wrong_slab",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 42800,
+      "givenPaise": 68480,
+      "scheme": "KIR-DET-SLAB"
+    },
+    {
+      "lineKey": "INV-1232#2",
+      "kind": "free_over",
+      "status": "benefit_mismatch",
+      "reason": "over_given",
+      "expectedPaise": 128000,
+      "givenPaise": 160000,
+      "scheme": "NIR-GHEE-B10G1"
+    },
+    {
+      "lineKey": "INV-1558#1",
+      "kind": "free_over",
+      "status": "benefit_mismatch",
+      "reason": "over_given",
+      "expectedPaise": 32000,
+      "givenPaise": 64000,
+      "scheme": "NIR-GHEE-B10G1"
+    },
+    {
+      "lineKey": "INV-1967#4",
+      "kind": "free_over",
+      "status": "benefit_mismatch",
+      "reason": "over_given",
+      "expectedPaise": 32000,
+      "givenPaise": 64000,
+      "scheme": "NIR-GHEE-B10G1"
+    },
+    {
+      "lineKey": "INV-1552#2",
+      "kind": "free_over",
+      "status": "benefit_mismatch",
+      "reason": "over_given",
+      "expectedPaise": 128000,
+      "givenPaise": 160000,
+      "scheme": "NIR-GHEE-B10G1"
+    },
+    {
+      "lineKey": "INV-1755#1",
+      "kind": "free_over",
+      "status": "benefit_mismatch",
+      "reason": "over_given",
+      "expectedPaise": 32000,
+      "givenPaise": 64000,
+      "scheme": "NIR-GHEE-B10G1"
+    },
+    {
+      "lineKey": "INV-2022#1",
+      "kind": "free_under",
+      "status": "benefit_mismatch",
+      "reason": "under_given",
+      "expectedPaise": 32000,
+      "givenPaise": 0,
+      "scheme": "NIR-GHEE-B10G1"
+    },
+    {
+      "lineKey": "INV-1583#1",
+      "kind": "free_under",
+      "status": "benefit_mismatch",
+      "reason": "under_given",
+      "expectedPaise": 32000,
+      "givenPaise": 0,
+      "scheme": "NIR-GHEE-B10G1"
+    },
+    {
+      "lineKey": "INV-1644#2",
+      "kind": "free_under",
+      "status": "benefit_mismatch",
+      "reason": "under_given",
+      "expectedPaise": 32000,
+      "givenPaise": 0,
+      "scheme": "NIR-GHEE-B10G1"
+    },
+    {
+      "lineKey": "INV-1799#4",
+      "kind": "free_under",
+      "status": "benefit_mismatch",
+      "reason": "under_given",
+      "expectedPaise": 64000,
+      "givenPaise": 0,
+      "scheme": "NIR-GHEE-B10G1"
+    },
+    {
+      "lineKey": "INV-1708#1",
+      "kind": "free_under",
+      "status": "benefit_mismatch",
+      "reason": "under_given",
+      "expectedPaise": 32000,
+      "givenPaise": 0,
+      "scheme": "NIR-GHEE-B10G1"
+    }
+  ],
+  "headline": {
+    "owedPaise": 36197870,
+    "claimedPaise": 22608790,
+    "settledPaise": 22120370,
+    "shortPaidPaise": 488420,
+    "notYetClaimedPaise": 13589080
+  },
+  "owedByScheme": [
+    {
+      "scheme": "KIR-DET-SLAB",
+      "month": "2026-10",
+      "claimablePaise": 4870990,
+      "lines": 121
+    },
+    {
+      "scheme": "KIR-DET-SLAB",
+      "month": "2026-11",
+      "claimablePaise": 3247840,
+      "lines": 92
+    },
+    {
+      "scheme": "KIR-DET-SLAB",
+      "month": "2026-12",
+      "claimablePaise": 4698670,
+      "lines": 123
+    },
+    {
+      "scheme": "KIR-DW-Q4",
+      "month": "2026-10",
+      "claimablePaise": 5427160,
+      "lines": 125
+    },
+    {
+      "scheme": "KIR-DW-Q4",
+      "month": "2026-11",
+      "claimablePaise": 5026920,
+      "lines": 116
+    },
+    {
+      "scheme": "KIR-DW-Q4",
+      "month": "2026-12",
+      "claimablePaise": 3524400,
+      "lines": 89
+    },
+    {
+      "scheme": "NIR-GHEE-B10G1",
+      "month": "2026-10",
+      "claimablePaise": 2016000,
+      "lines": 36
+    },
+    {
+      "scheme": "NIR-GHEE-B10G1",
+      "month": "2026-11",
+      "claimablePaise": 2048000,
+      "lines": 34
+    },
+    {
+      "scheme": "NIR-GHEE-B10G1",
+      "month": "2026-12",
+      "claimablePaise": 2368000,
+      "lines": 38
+    },
+    {
+      "scheme": "SUN-DEC-SLAB",
+      "month": "2026-12",
+      "claimablePaise": 2088290,
+      "lines": 63
+    },
+    {
+      "scheme": "SUN-NOV-14",
+      "month": "2026-11",
+      "claimablePaise": 765830,
+      "lines": 25
+    },
+    {
+      "scheme": "SUN-OCT-12",
+      "month": "2026-11",
+      "claimablePaise": 115770,
+      "lines": 5
+    }
+  ],
+  "seededClaims": [
+    {
+      "scheme": "KIR-DET-SLAB",
+      "period": "2026-10",
+      "status": "settled",
+      "totalPaise": 4521910,
+      "settledPaise": 4521910,
+      "lines": 117,
+      "shortPaid": []
+    },
+    {
+      "scheme": "KIR-DW-Q4",
+      "period": "2026-10",
+      "status": "settled",
+      "totalPaise": 5205800,
+      "settledPaise": 5205800,
+      "lines": 122,
+      "shortPaid": []
+    },
+    {
+      "scheme": "NIR-GHEE-B10G1",
+      "period": "2026-10",
+      "status": "settled",
+      "totalPaise": 1888000,
+      "settledPaise": 1888000,
+      "lines": 34,
+      "shortPaid": []
+    },
+    {
+      "scheme": "KIR-DET-SLAB",
+      "period": "2026-11",
+      "status": "part_settled",
+      "totalPaise": 3191840,
+      "settledPaise": 3123590,
+      "lines": 90,
+      "shortPaid": [
+        {
+          "lineKey": "INV-1566#1",
+          "amountPaise": 21400
+        },
+        {
+          "lineKey": "INV-1569#2",
+          "amountPaise": 41000
+        },
+        {
+          "lineKey": "INV-1578#2",
+          "amountPaise": 5850
+        }
+      ]
+    },
+    {
+      "scheme": "KIR-DW-Q4",
+      "period": "2026-11",
+      "status": "part_settled",
+      "totalPaise": 4987240,
+      "settledPaise": 4848800,
+      "lines": 115,
+      "shortPaid": [
+        {
+          "lineKey": "INV-1566#3",
+          "amountPaise": 39200
+        },
+        {
+          "lineKey": "INV-1571#1",
+          "amountPaise": 80640
+        },
+        {
+          "lineKey": "INV-1578#1",
+          "amountPaise": 18600
+        }
+      ]
+    },
+    {
+      "scheme": "SUN-OCT-12",
+      "period": "2026-11",
+      "status": "part_settled",
+      "totalPaise": 115770,
+      "settledPaise": 60600,
+      "lines": 5,
+      "shortPaid": [
+        {
+          "lineKey": "INV-1573#1",
+          "amountPaise": 17640
+        },
+        {
+          "lineKey": "INV-1576#1",
+          "amountPaise": 18090
+        },
+        {
+          "lineKey": "INV-1595#1",
+          "amountPaise": 19440
+        }
+      ]
+    },
+    {
+      "scheme": "NIR-GHEE-B10G1",
+      "period": "2026-11",
+      "status": "part_settled",
+      "totalPaise": 1952000,
+      "settledPaise": 1856000,
+      "lines": 33,
+      "shortPaid": [
+        {
+          "lineKey": "INV-1601#3",
+          "amountPaise": 32000
+        },
+        {
+          "lineKey": "INV-1617#3",
+          "amountPaise": 32000
+        },
+        {
+          "lineKey": "INV-1629#2",
+          "amountPaise": 32000
+        }
+      ]
+    },
+    {
+      "scheme": "SUN-NOV-14",
+      "period": "2026-11",
+      "status": "part_settled",
+      "totalPaise": 746230,
+      "settledPaise": 615670,
+      "lines": 24,
+      "shortPaid": [
+        {
+          "lineKey": "INV-1679#3",
+          "amountPaise": 16080
+        },
+        {
+          "lineKey": "INV-1694#2",
+          "amountPaise": 25920
+        },
+        {
+          "lineKey": "INV-1712#2",
+          "amountPaise": 88560
+        }
+      ]
+    }
+  ],
+  "neverClaimed": [
+    {
+      "lineKey": "INV-1195#1",
+      "amountPaise": 196560
+    },
+    {
+      "lineKey": "INV-1230#2",
+      "amountPaise": 134400
+    },
+    {
+      "lineKey": "INV-1239#1",
+      "amountPaise": 65600
+    },
+    {
+      "lineKey": "INV-1350#1",
+      "amountPaise": 32000
+    },
+    {
+      "lineKey": "INV-1382#2",
+      "amountPaise": 8560
+    },
+    {
+      "lineKey": "INV-1394#1",
+      "amountPaise": 78400
+    },
+    {
+      "lineKey": "INV-1452#1",
+      "amountPaise": 21400
+    },
+    {
+      "lineKey": "INV-1516#1",
+      "amountPaise": 65520
+    },
+    {
+      "lineKey": "INV-1528#1",
+      "amountPaise": 96000
+    },
+    {
+      "lineKey": "INV-1569#1",
+      "amountPaise": 22100
+    },
+    {
+      "lineKey": "INV-1667#1",
+      "amountPaise": 19600
+    },
+    {
+      "lineKey": "INV-1834#4",
+      "amountPaise": 39680
+    },
+    {
+      "lineKey": "INV-1893#3",
+      "amountPaise": 96000
+    },
+    {
+      "lineKey": "INV-1896#1",
+      "amountPaise": 33900
+    }
+  ],
+  "dailyCheck": [
+    {
+      "lineKey": "INV-2288#1",
+      "scheme": "KIR-DW-Q4",
+      "status": "qualifies",
+      "reason": "matches_rule",
+      "expectedPaise": 111600,
+      "givenPaise": 111600,
+      "variancePaise": 0,
+      "claimablePaise": 111600
+    },
+    {
+      "lineKey": "INV-2289#1",
+      "scheme": "SUN-DEC-SLAB",
+      "status": "qualifies",
+      "reason": "matches_rule",
+      "expectedPaise": 8640,
+      "givenPaise": 8640,
+      "variancePaise": 0,
+      "claimablePaise": 8640
+    },
+    {
+      "lineKey": "INV-2290#1",
+      "scheme": "KIR-DW-Q4",
+      "status": "benefit_mismatch",
+      "reason": "under_given",
+      "expectedPaise": 15360,
+      "givenPaise": 0,
+      "variancePaise": -15360,
+      "claimablePaise": 0
+    },
+    {
+      "lineKey": "INV-2291#1",
+      "scheme": "SUN-DEC-SLAB",
+      "status": "benefit_mismatch",
+      "reason": "wrong_slab",
+      "expectedPaise": 5280,
+      "givenPaise": 7920,
+      "variancePaise": 2640,
+      "claimablePaise": 5280
+    },
+    {
+      "lineKey": "INV-2292#1",
+      "scheme": "NIR-GHEE-B10G1",
+      "status": "outside_window",
+      "reason": "after_end",
+      "expectedPaise": 0,
+      "givenPaise": 32000,
+      "variancePaise": 32000,
+      "claimablePaise": 0
+    },
+    {
+      "lineKey": "INV-2293#1",
+      "scheme": "SUN-DEC-SLAB",
+      "status": "sku_not_covered",
+      "reason": "sku_excluded",
+      "expectedPaise": 0,
+      "givenPaise": 3800,
+      "variancePaise": 3800,
+      "claimablePaise": 0
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 import { dropPageFurniture } from "./furniture";
 import { dropWordHyphens, normalize, normalizeWithMap } from "./normalize";
 import type { Normalized } from "./normalize";
-import type { ExtractedPolicy, QuoteCheck } from "./types";
+import type { ExtractedDocument, QuoteCheck } from "./types";
 
 // Verified means: the normalised quote is an exact substring of the normalised
 // source text, or of it with letter-to-letter hyphens dropped from both sides. If the
 // quote occurs more than once, the first occurrence wins.
-export function verifyQuote(quote: string, policy: ExtractedPolicy): QuoteCheck {
+export function verifyQuote(quote: string, policy: ExtractedDocument): QuoteCheck {
   const needle = normalize(quote);
   if (!needle) return { verified: false, reason: "empty_quote" };
   if (!policy.hasTextLayer) return { verified: false, reason: "no_text_layer" };

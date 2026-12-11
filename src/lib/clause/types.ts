@@ -1,6 +1,6 @@
-export type PolicyPage = { page: number; text: string };
+export type DocumentPage = { page: number; text: string };
 
-export type ExtractedPolicy = { pages: PolicyPage[]; hasTextLayer: boolean };
+export type ExtractedDocument = { pages: DocumentPage[]; hasTextLayer: boolean };
 
 export type QuoteCheck =
   | { verified: true; page: number; endPage: number }
