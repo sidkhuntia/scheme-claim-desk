@@ -16,6 +16,7 @@
     "flow-check": "tsx scripts/flow-check.ts",
     "seed-drafts": "tsx --conditions=react-server scripts/seed-demo-drafts.ts",
     "import-check": "tsx --conditions=react-server scripts/import-check.ts",
+    "demo-check": "tsx --conditions=react-server scripts/demo-check.ts",
     "intake-check": "tsx --conditions=react-server scripts/intake-check.ts",
     "ai-check": "tsx --conditions=react-server --env-file=.env scripts/ai-check.ts"
   },

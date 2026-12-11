@@ -1,0 +1,61 @@
+Item Code,Item Name,Brand,Pack Size,Unit,MRP
+SUN-GLUBIS-50G,Sunrise Glucose Biscuit 50 g,Sunrise Biscuits,50,g,448.40
+SUN-GLUBIS-100G,Sunrise Glucose Biscuit 100 g,Sunrise Biscuits,100,g,814.20
+SUN-GLUBIS-200G,Sunrise Glucose Biscuit 200 g,Sunrise Biscuits,200,g,1557.60
+SUN-GLUBIS-500G,Sunrise Glucose Biscuit 500 g,Sunrise Biscuits,500,g,3717.00
+SUN-MARGOL-50G,Sunrise Marie Gold 50 g,Sunrise Biscuits,50,g,472.00
+SUN-MARGOL-100G,Sunrise Marie Gold 100 g,Sunrise Biscuits,100,g,849.60
+SUN-MARGOL-250G,Sunrise Marie Gold 250 g,Sunrise Biscuits,250,g,1935.20
+SUN-MARGOL-500G,Sunrise Marie Gold 500 g,Sunrise Biscuits,500,g,3846.80
+SUN-CRESAN-60G,Sunrise Cream Sandwich 60 g,Sunrise Biscuits,60,g,637.20
+SUN-CRESAN-120G,Sunrise Cream Sandwich 120 g,Sunrise Biscuits,120,g,1156.40
+SUN-CRESAN-250G,Sunrise Cream Sandwich 250 g,Sunrise Biscuits,250,g,2371.80
+SUN-BUTCOO-100G,Sunrise Butter Cookies 100 g,Sunrise Biscuits,100,g,1014.80
+SUN-BUTCOO-200G,Sunrise Butter Cookies 200 g,Sunrise Biscuits,200,g,1947.00
+SUN-CASCOO-150G,Sunrise Cashew Cookies 150 g,Sunrise Biscuits,150,g,1746.40
+SUN-RUS-200G,Sunrise Rusk 200 g,Sunrise Biscuits,200,g,1404.20
+SUN-RUS-400G,Sunrise Rusk 400 g,Sunrise Biscuits,400,g,2690.40
+SUN-CHECRA-75G,Sunrise Cheese Crackers 75 g,Sunrise Biscuits,75,g,755.20
+SUN-CHECRA-150G,Sunrise Cheese Crackers 150 g,Sunrise Biscuits,150,g,1427.80
+SUN-DIG-250G,Sunrise Digestive 250 g,Sunrise Biscuits,250,g,2230.20
+SUN-DIG-500G,Sunrise Digestive 500 g,Sunrise Biscuits,500,g,4271.60
+SUN-SALCRA-100G,Sunrise Salted Crackers 100 g,Sunrise Biscuits,100,g,920.40
+SUN-SALCRA-200G,Sunrise Salted Crackers 200 g,Sunrise Biscuits,200,g,1758.20
+KIR-DISWASLIQ-250ML,Kiran Dish Wash Liquid 250 ml,Kiran Home Care,250,ml,1557.60
+KIR-DISWASLIQ-500ML,Kiran Dish Wash Liquid 500 ml,Kiran Home Care,500,ml,2926.40
+KIR-DISWASLIQ-1L,Kiran Dish Wash Liquid 1 l,Kiran Home Care,1,l,5487.00
+KIR-DISWASLIQ-5L,Kiran Dish Wash Liquid 5 l,Kiran Home Care,5,l,11564.00
+KIR-DISWASBAR-130G,Kiran Dish Wash Bar 130 g,Kiran Home Care,130,g,1132.80
+KIR-DISWASBAR-300G,Kiran Dish Wash Bar 300 g,Kiran Home Care,300,g,2525.20
+KIR-POWWASDETPOW-500G,Kiran Power Wash Detergent Powder 500 g,Kiran Home Care,500,g,2761.20
+KIR-POWWASDETPOW-1KG,Kiran Power Wash Detergent Powder 1 kg,Kiran Home Care,1,kg,5215.60
+KIR-POWWASDETPOW-2KG,Kiran Power Wash Detergent Powder 2 kg,Kiran Home Care,2,kg,10100.80
+KIR-POWWASDETPOW-4KG,Kiran Power Wash Detergent Powder 4 kg,Kiran Home Care,4,kg,19352.00
+KIR-POWWASDETBAR-200G,Kiran Power Wash Detergent Bar 200 g,Kiran Home Care,200,g,1392.40
+KIR-POWWASDETBAR-400G,Kiran Power Wash Detergent Bar 400 g,Kiran Home Care,400,g,2666.80
+KIR-FLOCLE-500ML,Kiran Floor Cleaner 500 ml,Kiran Home Care,500,ml,3162.40
+KIR-FLOCLE-1L,Kiran Floor Cleaner 1 l,Kiran Home Care,1,l,6018.00
+KIR-FLOCLE-5L,Kiran Floor Cleaner 5 l,Kiran Home Care,5,l,13924.00
+KIR-HANWAS-200ML,Kiran Hand Wash 200 ml,Kiran Home Care,200,ml,2076.80
+KIR-HANWAS-750ML,Kiran Hand Wash 750 ml,Kiran Home Care,750,ml,6277.60
+KIR-TOICLE-500ML,Kiran Toilet Cleaner 500 ml,Kiran Home Care,500,ml,3410.20
+KIR-TOICLE-1L,Kiran Toilet Cleaner 1 l,Kiran Home Care,1,l,6466.40
+KIR-GLACLE-500ML,Kiran Glass Cleaner 500 ml,Kiran Home Care,500,ml,3599.00
+NIR-PURGHE-200ML,Nirmal Pure Ghee 200 ml,Nirmal Dairy,200,ml,159.30
+NIR-PURGHE-500ML,Nirmal Pure Ghee 500 ml,Nirmal Dairy,500,ml,377.60
+NIR-PURGHE-1L,Nirmal Pure Ghee 1 l,Nirmal Dairy,1,l,731.60
+NIR-BUT-100G,Nirmal Butter 100 g,Nirmal Dairy,100,g,6136.00
+NIR-BUT-500G,Nirmal Butter 500 g,Nirmal Dairy,500,g,28910.00
+NIR-PAN-200G,Nirmal Paneer 200 g,Nirmal Dairy,200,g,4602.00
+NIR-PAN-1KG,Nirmal Paneer 1 kg,Nirmal Dairy,1,kg,21476.00
+NIR-MILPOW-200G,Nirmal Milk Powder 200 g,Nirmal Dairy,200,g,6372.00
+NIR-MILPOW-500G,Nirmal Milk Powder 500 g,Nirmal Dairy,500,g,15104.00
+NIR-MILPOW-1KG,Nirmal Milk Powder 1 kg,Nirmal Dairy,1,kg,29028.00
+NIR-CHESLI-200G,Nirmal Cheese Slices 200 g,Nirmal Dairy,200,g,7198.00
+NIR-CHESLI-400G,Nirmal Cheese Slices 400 g,Nirmal Dairy,400,g,13806.00
+NIR-CHESPR-200G,Nirmal Cheese Spread 200 g,Nirmal Dairy,200,g,5546.00
+NIR-CURCUP-200G,Nirmal Curd Cup 200 g,Nirmal Dairy,200,g,2478.00
+NIR-CURCUP-400G,Nirmal Curd Cup 400 g,Nirmal Dairy,400,g,4602.00
+NIR-FLAMIL-200ML,Nirmal Flavoured Milk 200 ml,Nirmal Dairy,200,ml,3894.00
+NIR-FLAMIL-1L,Nirmal Flavoured Milk 1 l,Nirmal Dairy,1,l,17464.00
+NIR-LAS-200ML,Nirmal Lassi 200 ml,Nirmal Dairy,200,ml,3068.00

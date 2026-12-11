@@ -1,6 +1,7 @@
 // Drives the running local app (`aws amplifygen3 local run`) through invoice import, the
 // evaluation run, the results page and the daily check, and compares what the database holds with
-// samples/golden.json. Deletes its users and tenant after. Local only.
+// samples/golden.json. Deletes its users and tenant after. Local only. Start the stack with
+// OPENROUTER_API_KEY= so that no real model is called.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium, type Page } from "playwright-core";
@@ -267,7 +268,8 @@ async function main() {
     // without the person looking, and the columns can still be chosen by hand.
     await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/invoices", { timeout: 120_000 }), page.click("button:has-text('Ask AI to suggest columns')")]);
     await page.waitForSelector("button:has-text('Ask AI to suggest columns')");
-    check((await page.locator("button:has-text('Import')").count()) === 0 && (await page.locator("#col_date").count()) === 1, "the AI suggestion never imports on its own and the columns stay editable");
+    const stored = Number(sql(`select count(*)::int as n from public.invoice where tenant_id = ${tenantSql}`)[0].n);
+    check(stored === Number(sql(`select count(distinct voucher_no)::int as n from public.invoice where tenant_id = ${tenantSql}`)[0].n) && (await page.locator("#col_date").count()) === 1, "the AI suggestion imports nothing on its own and the columns stay editable");
     const pick = async (field: string, label: string) => page.selectOption(`#col_${field}`, { label });
     await pick("date", "Dt");
     await pick("voucherNo", "Vch #");

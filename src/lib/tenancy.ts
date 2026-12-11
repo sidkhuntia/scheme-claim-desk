@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { adminClient, userClient } from "@/lib/db";
 import { requireUser, type SessionUser } from "@/lib/auth/session";
@@ -6,7 +7,7 @@ import { requireUser, type SessionUser } from "@/lib/auth/session";
 export type Tenant = { id: string; name: string; isDemo: boolean };
 
 // The distributor the signed-in user belongs to, read as the user so that RLS decides.
-export async function getTenant(): Promise<Tenant | null> {
+export const getTenant = cache(async (): Promise<Tenant | null> => {
   const db = await userClient();
   const { data: memberships } = await db.from("membership").select("tenant_id").limit(1);
   const tenantId = (memberships as { tenant_id: string }[] | null)?.[0]?.tenant_id;
@@ -14,7 +15,7 @@ export async function getTenant(): Promise<Tenant | null> {
   const { data } = await db.from("tenant").select("id, name, is_demo").eq("id", tenantId).limit(1);
   const row = (data as { id: string; name: string; is_demo: boolean }[] | null)?.[0];
   return row ? { id: row.id, name: row.name, isDemo: row.is_demo } : null;
-}
+});
 
 export async function requireTenant(): Promise<{ user: SessionUser; tenant: Tenant }> {
   const user = await requireUser();

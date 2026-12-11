@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { signOut } from "@/app/(auth)/actions";
 import { getSessionUser } from "@/lib/auth/session";
+import { getTenant } from "@/lib/tenancy";
+import { DemoBar } from "./DemoBar";
 
 const linkClass =
   "flex min-h-11 items-center px-2 font-sans text-sm font-medium text-ink-muted no-underline hover:text-ink sm:px-3";
 
 export async function SiteHeader() {
   const user = await getSessionUser().catch(() => null);
+  const tenant = user ? await getTenant().catch(() => null) : null;
   return (
+    <>
     <header className="sticky top-0 z-20 border-b border-line bg-paper">
       <div className="px-4 sm:px-6">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 py-2 sm:h-16 sm:py-0">
@@ -53,5 +57,7 @@ export async function SiteHeader() {
         </div>
       </div>
     </header>
+    {tenant?.isDemo && <DemoBar />}
+    </>
   );
 }
