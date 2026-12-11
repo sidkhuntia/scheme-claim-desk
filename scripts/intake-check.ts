@@ -6,6 +6,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { chromium, type Page } from "playwright-core";
+import { seedReadDraft } from "./seed-read-draft";
 
 const local = JSON.parse(readFileSync("amplify.local.json", "utf8")).local;
 const base = process.env.APP_URL ?? `http://localhost:${local.frontend_port}`;
@@ -29,39 +30,6 @@ const check = (ok: boolean, label: string) => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${label}`);
 };
 const text = async (page: Page) => (await page.textContent("main")) ?? "";
-
-async function seedReadDraft(circularId: string, brandName: string, transcribe: boolean) {
-  const { adminClient } = await import("../src/lib/admin");
-  const { buildDraft } = await import("../src/intake/draft");
-  const { normaliseReading } = await import("../src/intake/wire");
-  const { startState } = await import("../src/intake/state");
-  const { circular, modelAnswer } = await import("../src/intake/__fixtures__/circulars");
-  const { skus } = await import("../src/sample/catalogue");
-
-  const admin = adminClient();
-  const c = circular(circularId);
-  const tenant = (await admin.from("tenant").select("id").eq("name", TENANT).limit(1)).data as { id: string }[];
-  const brand = (await admin.from("brand").select("id, name").eq("tenant_id", tenant[0].id).eq("name", brandName).limit(1)).data as { id: string; name: string }[];
-  const rows = (await admin.from("sku").select("id, code").eq("brand_id", brand[0].id)).data as { id: string; code: string }[];
-  const catalogue = rows.map((r) => ({ id: r.id, name: skus.find((s) => s.id === r.code)!.name }));
-
-  const draft = buildDraft(normaliseReading(modelAnswer(circularId, transcribe)), c.document);
-  const state = startState(draft, { catalogue, brandName });
-  const pages = !c.document.hasTextLayer && draft.transcript ? [{ page: 1, text: draft.transcript }] : c.document.pages;
-
-  const circ = await admin.from("circular").insert({
-    tenant_id: tenant[0].id, brand_id: brand[0].id, file_name: `${circularId}.sample`, content_type: c.contentType,
-    pages, has_text_layer: c.document.hasTextLayer, status: "read", uploaded_by: (await admin.from("membership").select("user_id").eq("tenant_id", tenant[0].id).limit(1)).data![0].user_id,
-  }).select("id");
-  const circId = (circ.data as { id: string }[])[0].id;
-  const code = (draft.fields.schemeCode?.value as string | undefined) ?? `UNREAD-${circId.slice(0, 8)}`;
-  const scheme = await admin.from("scheme").insert({ tenant_id: tenant[0].id, brand_id: brand[0].id, scheme_code: code }).select("id");
-  const ver = await admin.from("scheme_rule_version").insert({
-    tenant_id: tenant[0].id, scheme_id: (scheme.data as { id: string }[])[0].id, circular_id: circId, version: 1,
-    status: "draft", scheme_type: draft.type, draft: state.draft, mapping: state.mapping,
-  }).select("id");
-  return (ver.data as { id: string }[])[0].id;
-}
 
 function cleanUp(emails: string[]) {
   for (const e of emails) {
@@ -148,7 +116,7 @@ async function main() {
     check((await text(page)).includes("SUN-NOV-14") && (await text(page)).includes("Confirmed"), "confirming lists the scheme as confirmed");
 
     // A model reading of a text PDF
-    const slabId = await seedReadDraft("sun-dec-slab", "Sunrise Biscuits", false);
+    const slabId = await seedReadDraft(TENANT, "sun-dec-slab", "Sunrise Biscuits", false);
     await page.goto(`${base}/schemes/${slabId}`);
     const marks = await page.locator("mark.quote-verified").count();
     check(marks >= 6, `the circular text marks the quotes in place (${marks} marks)`);
@@ -193,7 +161,7 @@ async function main() {
     check(versions.length === 2, "both versions of the scheme are kept");
 
     // A model reading of a photo: its fields need a person's check
-    const photoId = await seedReadDraft("kir-dw-q4", "Kiran Home Care", true);
+    const photoId = await seedReadDraft(TENANT, "kir-dw-q4", "Kiran Home Care", true);
     await page.goto(`${base}/schemes/${photoId}`);
     check(!(await page.locator("button:has-text('Confirm rule version')").isEnabled()), "a photo reading cannot be confirmed before the person checks it");
     check((await text(page)).includes("was read from a picture"), "the card says which fields came from the picture");
@@ -218,7 +186,7 @@ async function main() {
     await page.waitForURL("**/schemes?confirmed=1");
 
     // A type the app does not support
-    const unsupportedId = await seedReadDraft("nir-display", "Nirmal Dairy", false);
+    const unsupportedId = await seedReadDraft(TENANT, "nir-display", "Nirmal Dairy", false);
     await page.goto(`${base}/schemes/${unsupportedId}`);
     check((await text(page)).includes("does not describe a scheme type"), "an unsupported circular says so");
     await page.click("button:has-text('Save as not supported yet')");
