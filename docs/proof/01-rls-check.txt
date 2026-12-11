@@ -1,0 +1,154 @@
+$ tsx --conditions=react-server scripts/rls-check.ts
+users: rls-check-a-1796993091351@example.com, rls-check-b-1796993091823@example.com, rls-check-o-1796993092219@example.com
+
+PASS  service role creates two tenants
+PASS  service role adds A to tenant A and B to tenant B
+PASS  A cannot create a tenant
+PASS  A cannot add self to tenant B
+PASS  outsider cannot add self to tenant A
+PASS  A cannot rename own tenant
+PASS  A cannot remove own membership
+PASS  A sees only own tenant
+PASS  A sees only own membership
+PASS  outsider sees no tenant
+PASS  A inserts into brand
+PASS  A reads own brand
+PASS  B cannot read A's brand
+PASS  outsider cannot read A's brand
+PASS  B cannot insert into brand for tenant A
+PASS  A inserts into sku
+PASS  A reads own sku
+PASS  B cannot read A's sku
+PASS  outsider cannot read A's sku
+PASS  B cannot insert into sku for tenant A
+PASS  A inserts into retailer
+PASS  A reads own retailer
+PASS  B cannot read A's retailer
+PASS  outsider cannot read A's retailer
+PASS  B cannot insert into retailer for tenant A
+PASS  A inserts into circular
+PASS  A reads own circular
+PASS  B cannot read A's circular
+PASS  outsider cannot read A's circular
+PASS  B cannot insert into circular for tenant A
+PASS  A inserts into scheme
+PASS  A reads own scheme
+PASS  B cannot read A's scheme
+PASS  outsider cannot read A's scheme
+PASS  B cannot insert into scheme for tenant A
+PASS  A inserts into scheme_rule_version
+PASS  A reads own scheme_rule_version
+PASS  B cannot read A's scheme_rule_version
+PASS  outsider cannot read A's scheme_rule_version
+PASS  B cannot insert into scheme_rule_version for tenant A
+PASS  A inserts into sku_mapping
+PASS  A reads own sku_mapping
+PASS  B cannot read A's sku_mapping
+PASS  outsider cannot read A's sku_mapping
+PASS  B cannot insert into sku_mapping for tenant A
+PASS  A inserts into column_mapping
+PASS  A reads own column_mapping
+PASS  B cannot read A's column_mapping
+PASS  outsider cannot read A's column_mapping
+PASS  B cannot insert into column_mapping for tenant A
+PASS  A inserts into import_batch
+PASS  A reads own import_batch
+PASS  B cannot read A's import_batch
+PASS  outsider cannot read A's import_batch
+PASS  B cannot insert into import_batch for tenant A
+PASS  A inserts into invoice
+PASS  A reads own invoice
+PASS  B cannot read A's invoice
+PASS  outsider cannot read A's invoice
+PASS  B cannot insert into invoice for tenant A
+PASS  A inserts into invoice_line
+PASS  A reads own invoice_line
+PASS  B cannot read A's invoice_line
+PASS  outsider cannot read A's invoice_line
+PASS  B cannot insert into invoice_line for tenant A
+PASS  A inserts into evaluation_run
+PASS  A reads own evaluation_run
+PASS  B cannot read A's evaluation_run
+PASS  outsider cannot read A's evaluation_run
+PASS  B cannot insert into evaluation_run for tenant A
+PASS  A inserts into line_result
+PASS  A reads own line_result
+PASS  B cannot read A's line_result
+PASS  outsider cannot read A's line_result
+PASS  B cannot insert into line_result for tenant A
+PASS  A inserts into claim
+PASS  A reads own claim
+PASS  B cannot read A's claim
+PASS  outsider cannot read A's claim
+PASS  B cannot insert into claim for tenant A
+PASS  A inserts into claim_line
+PASS  A reads own claim_line
+PASS  B cannot read A's claim_line
+PASS  outsider cannot read A's claim_line
+PASS  B cannot insert into claim_line for tenant A
+PASS  B cannot update A's brand
+PASS  B cannot delete A's brand
+PASS  B cannot update A's sku
+PASS  B cannot delete A's sku
+PASS  B cannot update A's retailer
+PASS  B cannot delete A's retailer
+PASS  B cannot update A's circular
+PASS  B cannot delete A's circular
+PASS  B cannot update A's scheme
+PASS  B cannot delete A's scheme
+PASS  B cannot update A's scheme_rule_version
+PASS  B cannot delete A's scheme_rule_version
+PASS  B cannot update A's sku_mapping
+PASS  B cannot delete A's sku_mapping
+PASS  B cannot update A's column_mapping
+PASS  B cannot delete A's column_mapping
+PASS  B cannot update A's import_batch
+PASS  B cannot delete A's import_batch
+PASS  B cannot update A's invoice
+PASS  B cannot delete A's invoice
+PASS  B cannot update A's invoice_line
+PASS  B cannot delete A's invoice_line
+PASS  B cannot update A's evaluation_run
+PASS  B cannot delete A's evaluation_run
+PASS  B cannot update A's line_result
+PASS  B cannot delete A's line_result
+PASS  B cannot update A's claim
+PASS  B cannot delete A's claim
+PASS  B cannot update A's claim_line
+PASS  B cannot delete A's claim_line
+PASS  A's brand is unchanged after B's attempts
+PASS  B cannot add a SKU under A's brand
+PASS  B cannot add an invoice for A's retailer
+PASS  B cannot claim A's invoice line
+PASS  B inserts own brand
+PASS  B cannot map A's SKU to B's brand
+PASS  the same voucher number cannot be imported twice
+PASS  an invoice line cannot be in two claims
+PASS  a claim period must look like YYYY-MM
+PASS  a confirmed rule needs its rule, confirmer and time
+PASS  A edits a draft rule version
+PASS  A confirms the rule version
+PASS  A cannot edit a confirmed rule version
+PASS  A cannot delete a confirmed rule version
+PASS  even the service role cannot edit a confirmed rule version
+PASS  A adds version 2 of the same scheme
+PASS  two rows cannot share a scheme version
+PASS  service role logs an AI call
+PASS  A reads the AI log of own tenant
+PASS  B cannot read A's AI log
+PASS  A cannot write the AI log
+PASS  A cannot read the quota table
+PASS  A cannot write the quota table
+PASS  A cannot call consume_ai_run
+PASS  runs 1 to 10 for A are allowed
+PASS  run 11 for A is refused as user_limit
+PASS  15 parallel runs for B: exactly 10 allowed
+PASS  with 20 runs already counted and a global cap of 25, 12 parallel runs allow exactly 5 (got 5)
+PASS  the global counter stopped at the cap
+PASS  a refused run is not counted against the user
+PASS  service role deletes tenant A
+PASS  every table is empty for tenant A after it is deleted
+
+deleted the test users and tenants
+
+ALL CHECKS PASSED

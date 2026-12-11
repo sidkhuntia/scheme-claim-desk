@@ -22,3 +22,5 @@ docs/live-testing.md
 amplify.local.json
 .secrets/
 .claude/
+
+/amplify.local.json

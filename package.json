@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "rls-check": "tsx --conditions=react-server scripts/rls-check.ts"
   },
   "dependencies": {
     "@ai-sdk/amazon-bedrock": "^5.0.158",
