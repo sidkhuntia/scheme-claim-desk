@@ -5,7 +5,7 @@ import type { Draft } from "./draft";
 // comparison: every word of the wording must be in the item's name, and a pack size in the wording
 // must equal the item's pack size. A person sees every mapped item and can change the list.
 
-export type CatalogueItem = { id: string; name: string };
+export type CatalogueItem = { id: string; name: string; code?: string };
 
 export type Mapping = { wording: string; skuIds: string[]; via: "match" | "user" };
 
@@ -35,7 +35,7 @@ const PACK = /(\d+(?:\.\d+)?)\s*(kgs?|gms?|grams?|g|ml|ltr|lt|litres?|liters?|l)
 
 type Pack = { family: "mass" | "volume"; amount: number };
 
-function parse(text: string): { words: string[]; pack: Pack | null } {
+export function parseProductName(text: string): { words: string[]; pack: Pack | null } {
   const lower = text.toLowerCase();
   let pack: Pack | null = null;
   const rest = lower.replace(PACK, (_, n: string, unit: string) => {
@@ -56,14 +56,14 @@ const samePack = (a: Pack, b: Pack | null) => !!b && a.family === b.family && a.
 // Item ids whose name contains every word of the wording (ignoring words of the brand's own
 // name, which item names often leave out) and the wording's pack size, if it has one.
 export function matchWording(wording: string, catalogue: readonly CatalogueItem[], brandName = ""): string[] {
-  const asked = parse(wording);
-  const brandWords = new Set(parse(brandName).words);
+  const asked = parseProductName(wording);
+  const brandWords = new Set(parseProductName(brandName).words);
   const needed = asked.words.filter((w) => !brandWords.has(w));
   if (needed.length === 0 && !asked.pack) return [];
 
   return catalogue
     .filter((item) => {
-      const have = parse(item.name);
+      const have = parseProductName(item.name);
       const words = new Set(have.words);
       return needed.every((w) => words.has(w)) && (!asked.pack || samePack(asked.pack, have.pack));
     })
