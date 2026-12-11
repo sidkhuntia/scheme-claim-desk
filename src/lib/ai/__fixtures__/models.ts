@@ -57,7 +57,7 @@ export function hangingModel() {
 export const transientError = () =>
   new APICallError({
     message: "Too many requests",
-    url: "https://bedrock.test",
+    url: "https://openrouter.test",
     requestBodyValues: {},
     statusCode: 429,
     isRetryable: true,
@@ -66,7 +66,7 @@ export const transientError = () =>
 export const permanentError = () =>
   new APICallError({
     message: "Access denied",
-    url: "https://bedrock.test",
+    url: "https://openrouter.test",
     requestBodyValues: {},
     statusCode: 403,
     isRetryable: false,

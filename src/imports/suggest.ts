@@ -58,7 +58,7 @@ export async function suggestColumnsWithModel(
           },
         ],
         output: Output.object({ schema: schema() }),
-        maxOutputTokens: 600,
+        maxOutputTokens: 2000,
         maxRetries: 0,
         abortSignal: signal,
       });

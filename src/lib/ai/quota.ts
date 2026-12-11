@@ -18,7 +18,7 @@ export function interpretQuota(data: unknown): QuotaResult {
   return { ok: false, reason: "unavailable" };
 }
 
-// Call before every Bedrock call with the signed-in user's id, never an id from the request.
+// Call before every model call with the signed-in user's id, never an id from the request.
 // An error counts as no run: the AI steps fail closed. Not a server action.
 export async function consumeAiRun(userId: string): Promise<QuotaResult> {
   const { data, error } = await adminClient().rpc("consume_ai_run", {

@@ -40,12 +40,12 @@ describe("suggestColumnsWithModel", () => {
 
   it("fails closed on a timeout and with no model configured", async () => {
     expect(await suggestColumnsWithModel(rows, 0, { model: hangingModel(), timeoutMs: 40, ...fast })).toMatchObject({ ok: false, error: { code: "timeout" } });
-    const keep = process.env.BEDROCK_REGION;
-    delete process.env.BEDROCK_REGION;
+    const keep = process.env.OPENROUTER_API_KEY;
+    delete process.env.OPENROUTER_API_KEY;
     try {
       expect(await suggestColumnsWithModel(rows, 0, fast)).toMatchObject({ ok: false, error: { code: "model_failed" } });
     } finally {
-      if (keep) process.env.BEDROCK_REGION = keep;
+      if (keep) process.env.OPENROUTER_API_KEY = keep;
     }
   });
 });

@@ -115,7 +115,7 @@ export async function readCircular(file: CircularFile, deps: ExtractDeps = {}): 
           },
         ],
         output: Output.object({ schema: readingSchema() }),
-        maxOutputTokens: 3000,
+        maxOutputTokens: 8000,
         maxRetries: 0,
         abortSignal: signal,
       });

@@ -1,5 +1,5 @@
 // Puts three model-read sample circulars on a local distributor's Schemes page, so the rule card
-// can be tried without Bedrock: `pnpm seed-drafts "Your distributor name"`. Import the item master
+// can be tried without a model: `pnpm seed-drafts "Your distributor name"`. Import the item master
 // on the Catalogue page first. Local stack only.
 import { seedReadDraft } from "./seed-read-draft";
 

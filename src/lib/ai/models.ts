@@ -1,19 +1,25 @@
 export type ModelRole = "circular" | "mapping";
 
-// Model ids are not hardcoded: they differ by region and change. Each role reads its own variable,
-// then BEDROCK_MODEL_ID. With neither set, or without BEDROCK_REGION, no call is made and the step
-// fails closed into the manual form.
-export const MODELS: Record<ModelRole, { env: string; use: string }> = {
+// Picked from the Artificial Analysis leaderboard: cheap, takes images, structured output, and
+// no endpoint errors. Code checks every answer, so a small model is enough. Override with
+// OPENROUTER_MODEL_ID, or per role with the variables below.
+export const DEFAULT_MODEL_ID = "deepseek/deepseek-v4.1-flash-1017";
+
+export type ReasoningEffort = "none" | "minimal" | "low" | "medium" | "high";
+
+export const MODELS: Record<ModelRole, { env: string; use: string; effort: ReasoningEffort }> = {
   circular: {
-    env: "BEDROCK_CIRCULAR_MODEL_ID",
+    env: "OPENROUTER_CIRCULAR_MODEL_ID",
     use: "Read a scheme circular (text, or a picture of one) into a rule draft with a quote for every field.",
+    effort: "medium",
   },
   mapping: {
-    env: "BEDROCK_MAPPING_MODEL_ID",
-    use: "Suggest which catalogue SKUs a circular's product wording means. Code checks every suggestion.",
+    env: "OPENROUTER_MAPPING_MODEL_ID",
+    use: "Suggest which columns of a sales register hold which fields. Code checks every suggestion.",
+    effort: "low",
   },
 };
 
-export function resolveModelId(role: ModelRole, env: NodeJS.ProcessEnv = process.env): string | null {
-  return env[MODELS[role].env]?.trim() || env.BEDROCK_MODEL_ID?.trim() || null;
+export function resolveModelId(role: ModelRole, env: NodeJS.ProcessEnv = process.env): string {
+  return env[MODELS[role].env]?.trim() || env.OPENROUTER_MODEL_ID?.trim() || DEFAULT_MODEL_ID;
 }

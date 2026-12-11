@@ -171,16 +171,12 @@ describe("failing closed", () => {
   });
 
   it("makes no call when no model is configured", async () => {
-    const before = { r: process.env.BEDROCK_REGION, m: process.env.BEDROCK_MODEL_ID, c: process.env.BEDROCK_CIRCULAR_MODEL_ID };
-    delete process.env.BEDROCK_REGION;
-    delete process.env.BEDROCK_MODEL_ID;
-    delete process.env.BEDROCK_CIRCULAR_MODEL_ID;
+    const keep = process.env.OPENROUTER_API_KEY;
+    delete process.env.OPENROUTER_API_KEY;
     try {
       expect(await extractCircular(input, fast)).toMatchObject({ ok: false, error: { code: "model_failed" } });
     } finally {
-      if (before.r) process.env.BEDROCK_REGION = before.r;
-      if (before.m) process.env.BEDROCK_MODEL_ID = before.m;
-      if (before.c) process.env.BEDROCK_CIRCULAR_MODEL_ID = before.c;
+      if (keep) process.env.OPENROUTER_API_KEY = keep;
     }
   });
 });
