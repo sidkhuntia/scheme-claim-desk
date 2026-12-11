@@ -20,6 +20,9 @@
 - 2026-12-12: The evaluation uses the latest confirmed version of each scheme and keeps only the latest run for a distributor. Where a discount fits no rule, the reason names a rule that lists the item as excluded first, then the latest ending scheme, so the answer does not depend on record ids.
 - 2026-12-12: The daily check judges today's invoices against the same rules and the retailer's month to date, and only saves them after a second click.
 - 2026-12-12: `pnpm import-check` imports both sample layouts locally, runs the evaluation and compares status and reason counts to the golden file exactly.
+- 2026-12-12: Claims are built from the latest check, one per scheme version and month. Drafts are rebuilt from scratch every time so they match the check; a filed claim is never touched. Lines that appear for a month that is already filed (missed or changed since) go into a supplementary claim, so `claim.part` is part of the unique key and no invoice line is ever in two claims.
+- 2026-12-12: Dashboard definitions: owed is the claimable amount of every line in the latest check; claimed is the total of filed claims (a draft is not claimed); paid is what was recorded against them; short paid is what a brand left unpaid on a claim it paid in part or in full; not yet claimed is owed on lines that are not in a filed claim. `pnpm import-check` seeds the sample's October and November claims and requires the dashboard to equal the golden headline to the paisa.
+- 2026-12-12: The one-page claim summary is a print-styled page that the browser saves as PDF, so no PDF library was added. The support sheet is CSV and Excel (exceljs), grouped by retailer.
 
 ## Aha moments
 

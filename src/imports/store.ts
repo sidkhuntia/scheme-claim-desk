@@ -1,25 +1,12 @@
 import "server-only";
 import { schemeRuleSchema, type ConfirmedRule, type InvoiceLine, type LineResult } from "@/engine";
+import { chunks, fetchAll, rows } from "@/lib/data";
 import type { userClient } from "@/lib/db";
 import { mappedSkus, type MappingSet } from "@/intake/mapping";
 import type { CatalogueSku, ResolvedLine } from "./analyse";
 import type { ColumnMapping } from "./columns";
 
 type Db = Awaited<ReturnType<typeof userClient>>;
-
-const rows = <T>(data: unknown): T[] => (Array.isArray(data) ? (data as T[]) : []);
-const chunks = <T>(list: readonly T[], size: number): T[][] =>
-  Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
-
-// The Data API returns at most 1,000 rows a request, so a big table is read a page at a time.
-async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown }>, size = 1000): Promise<T[]> {
-  const all: T[] = [];
-  for (let from = 0; ; from += size) {
-    const got = rows<T>((await page(from, from + size - 1)).data);
-    all.push(...got);
-    if (got.length < size) return all;
-  }
-}
 
 export async function loadCatalogueSkus(db: Db): Promise<CatalogueSku[]> {
   const list = await fetchAll<{ id: string; code: string; name: string; brand_id: string }>((a, b) =>

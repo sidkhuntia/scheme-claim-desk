@@ -29,6 +29,9 @@ export async function SiteHeader() {
                 <Link href="/results" className={linkClass}>
                   Results
                 </Link>
+                <Link href="/claims" className={linkClass}>
+                  Claims
+                </Link>
                 <Link href="/daily" className={linkClass}>
                   Daily check
                 </Link>

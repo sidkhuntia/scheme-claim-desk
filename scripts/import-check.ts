@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium, type Page } from "playwright-core";
 import { seedConfirmedRules } from "./seed-confirmed-rules";
+import { seedSampleClaims } from "./seed-sample-claims";
 
 const local = JSON.parse(readFileSync("amplify.local.json", "utf8")).local;
 const base = process.env.APP_URL ?? `http://localhost:${local.frontend_port}`;
@@ -148,6 +149,83 @@ async function main() {
     const firstRow = (await page.locator("main ul > li.grid").first().textContent()) ?? "";
     check(/₹/.test(firstRow) && /page \d/.test(firstRow), "a result shows amounts and the clause quote with its page");
 
+    // Claims. October and November were filed before; the dashboard must show the golden headline.
+    const seeded = await seedSampleClaims(TENANT);
+    check(seeded === golden.seededClaims.length, `${golden.seededClaims.length} earlier claims are filed (${seeded})`);
+    await page.goto(`${base}/dashboard`);
+    const dash = await text(page);
+    const inr = (paise: number) => `₹${Math.floor(paise / 100).toLocaleString("en-IN")}${paise % 100 ? `.${String(paise % 100).padStart(2, "0")}` : ""}`;
+    const h = golden.headline;
+    check(dash.includes(`Not yet claimed${inr(h.notYetClaimedPaise)}`), `the dashboard headline is ${inr(h.notYetClaimedPaise)} not yet claimed`);
+    for (const [label, paise] of [["Owed by brands, all schemes", h.owedPaise], ["Claimed (filed)", h.claimedPaise], ["Paid so far", h.settledPaise], ["Short paid", h.shortPaidPaise]] as const) {
+      check(dash.includes(`${label}${inr(paise)}`), `${label}: ${inr(paise)}`);
+    }
+    await shot("dashboard-desktop");
+
+    const buildAgain = async () => {
+      await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/claims"), page.click("button:has-text('Build claims again')")]);
+      await page.waitForSelector("button:has-text('Build claims again')");
+    };
+    await page.goto(`${base}/claims`);
+    await page.click("button:has-text('Build claims')");
+    await page.waitForSelector("[role=status]:has-text('draft claims')");
+    const drafts = sql(`select c.id, c.period, c.part, c.total_paise::bigint as total, (select count(*)::int from public.claim_line l where l.claim_id = c.id) as n from public.claim c where c.tenant_id = ${tenantSql} and c.status = 'draft'`);
+    const missed = golden.neverClaimed.reduce((n: number, r: { amountPaise: number }) => n + r.amountPaise, 0);
+    const draftTotal = drafts.reduce((n, d) => n + Number(d.total), 0);
+    check(draftTotal + h.claimedPaise === h.owedPaise, `draft claims plus filed claims add up to everything owed (${inr(draftTotal)} drafts)`);
+    check(draftTotal === h.notYetClaimedPaise, "the drafts hold exactly the not yet claimed amount");
+    check(drafts.filter((d) => Number(d.part) > 1).reduce((n, d) => n + Number(d.total), 0) === missed, `the ${golden.neverClaimed.length} forgotten lines go in supplementary claims worth ${inr(missed)}`);
+    const dupes = Number(sql(`select count(*)::int as n from (select invoice_line_id from public.claim_line where tenant_id = ${tenantSql} group by 1 having count(*) > 1) x`)[0].n);
+    check(dupes === 0, "no invoice line is in two claims");
+
+    await buildAgain();
+    const again = Number(sql(`select coalesce(sum(total_paise), 0)::bigint as n from public.claim where tenant_id = ${tenantSql} and status = 'draft'`)[0].n);
+    check(again === draftTotal, "building again gives the same drafts");
+    check((await text(page)).includes("Deadline passed"), "a draft past its deadline is flagged");
+    await shot("claims-desktop");
+
+    const big = drafts.filter((d) => Number(d.part) === 1).sort((a, b) => Number(b.n) - Number(a.n))[0];
+    const bigId = String(sql(`select id from public.claim where tenant_id = ${tenantSql} and status = 'draft' and period = '${big.period}' and part = 1 order by total_paise desc limit 1`)[0].id);
+    await page.goto(`${base}/claims/${bigId}`);
+    const total = Number(sql(`select total_paise::bigint as t from public.claim where id = '${bigId}'`)[0].t);
+    check((await text(page)).includes(inr(total)), "the claim page shows its total");
+    await shot("claim-desktop");
+    const csv = await page.request.get(`${base}/claims/${bigId}/support?format=csv`);
+    const csvText = await csv.text();
+    const csvRows = csvText.trim().split("\r\n");
+    check(csv.ok() && csvRows.length - 2 === Number(big.n), `the CSV support sheet has one row per line (${csvRows.length - 2})`);
+    check(csvRows.at(-1)!.includes(`${Math.floor(total / 100)}.${String(total % 100).padStart(2, "0")}`), "the CSV total equals the claim total");
+    const xlsx = await page.request.get(`${base}/claims/${bigId}/support?format=xlsx`);
+    check(xlsx.ok() && (xlsx.headers()["content-type"] ?? "").includes("spreadsheetml") && (await xlsx.body()).subarray(0, 2).toString() === "PK", "the Excel support sheet downloads as a real workbook");
+    await page.goto(`${base}/claims/${bigId}/summary`);
+    check((await text(page)).includes(inr(total)) && (await text(page)).includes("By retailer"), "the one-page summary shows the total and the retailers");
+    await shot("summary-desktop");
+
+    await page.goto(`${base}/claims/${bigId}`);
+    await page.click("button:has-text('Mark as filed')");
+    await page.waitForSelector("text=Save payment");
+    const filedNow = sql(`select status from public.claim where id = '${bigId}'`)[0].status;
+    check(filedNow === "filed", "a draft can be marked as filed");
+    await page.fill("#paid", inr(total - 60_000).replace("₹", ""));
+    await page.click("button:has-text('Save payment')");
+    await page.waitForSelector("text=Short paid by ₹600");
+    check(sql(`select status from public.claim where id = '${bigId}'`)[0].status === "part_settled", "a payment below the claim makes it part paid and shows the short payment");
+    await page.goto(`${base}/dashboard`);
+    const dash2 = await text(page);
+    check(dash2.includes(`Short paid${inr(h.shortPaidPaise + 60_000)}`) && dash2.includes(`Not yet claimed${inr(h.notYetClaimedPaise - total)}`), "the dashboard moves with it: less not yet claimed, more short paid");
+    await page.click("a:has-text('Claims')");
+    await buildAgain();
+    check(sql(`select status from public.claim where id = '${bigId}'`)[0].status === "part_settled", "building claims again leaves a filed claim alone");
+
+    for (const [name, path] of [["dashboard", "/dashboard"], ["claims", "/claims"], ["claim", `/claims/${bigId}`], ["summary", `/claims/${bigId}/summary`]] as const) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${base}${path}`);
+      const over = await page.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1).slice(0, 3).map((e) => `${e.tagName.toLowerCase()}.${String(e.className).slice(0, 30)}`));
+      check(over.length === 0, `${name} has no overflow at 390 px${over.length ? `: ${over.join(" | ")}` : ""}`);
+      await shot(`${name}-mobile`);
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
+
     // The daily check
     await page.goto(`${base}/daily`);
     await page.setInputFiles("#file", "samples/daily-check-28-dec.csv");
@@ -179,15 +257,17 @@ async function main() {
 
     // An unfamiliar layout: the columns are chosen by hand, then remembered
     const odd = "Dt,Vch #,Customer Ref,Goods,Nos,Free Nos,Unit Cost\n29-12-2026,INV-3001,Sharma Stores,RUSK 200G,2,0,1190.00\n29-12-2026,INV-3001,Sharma Stores,MARIE GOLD 100G,1,0,720.00\n";
-    writeFileSync("/tmp/claude-501/odd-register.csv", odd);
+    writeFileSync("/tmp/import-check-odd-register.csv", odd);
     await page.goto(`${base}/invoices`);
-    await page.setInputFiles("#file", "/tmp/claude-501/odd-register.csv");
+    await page.setInputFiles("#file", "/tmp/import-check-odd-register.csv");
     await page.click("button:has-text('Check file')");
     await page.waitForSelector("text=Choose a column for");
     check((await page.locator("button:has-text('Ask AI to suggest columns')").count()) === 1, "an unfamiliar layout offers the AI suggestion");
-    await page.click("button:has-text('Ask AI to suggest columns')");
-    await page.waitForSelector("text=AI service is not available");
-    check(true, "with no model the suggestion fails closed and says why");
+    // Whether a model answers depends on the server's environment; either way nothing is applied
+    // without the person looking, and the columns can still be chosen by hand.
+    await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/invoices", { timeout: 120_000 }), page.click("button:has-text('Ask AI to suggest columns')")]);
+    await page.waitForSelector("button:has-text('Ask AI to suggest columns')");
+    check((await page.locator("button:has-text('Import')").count()) === 0 && (await page.locator("#col_date").count()) === 1, "the AI suggestion never imports on its own and the columns stay editable");
     const pick = async (field: string, label: string) => page.selectOption(`#col_${field}`, { label });
     await pick("date", "Dt");
     await pick("voucherNo", "Vch #");
@@ -201,15 +281,15 @@ async function main() {
     await page.click("button:has-text('Import 2 lines')");
     await doneImport("Imported 2 lines");
     await page.goto(`${base}/invoices`);
-    await page.setInputFiles("#file", "/tmp/claude-501/odd-register.csv");
+    await page.setInputFiles("#file", "/tmp/import-check-odd-register.csv");
     await page.click("button:has-text('Check file')");
     await page.waitForSelector("text=confirmed this layout before");
     check(true, "the hand-chosen columns are remembered for that layout");
 
     // A stock item the catalogue does not have
-    writeFileSync("/tmp/claude-501/unknown-item.csv", "Date,Particulars,Voucher No.,Stock Item,Qty,Rate\n29-12-2026,Sharma Stores,INV-3002,MYSTERY BISCUIT 77G,2,100.00\n");
+    writeFileSync("/tmp/import-check-unknown-item.csv", "Date,Particulars,Voucher No.,Stock Item,Qty,Rate\n29-12-2026,Sharma Stores,INV-3002,MYSTERY BISCUIT 77G,2,100.00\n");
     await page.goto(`${base}/invoices`);
-    await page.setInputFiles("#file", "/tmp/claude-501/unknown-item.csv");
+    await page.setInputFiles("#file", "/tmp/import-check-unknown-item.csv");
     await page.click("button:has-text('Check file')");
     await page.waitForSelector("text=not matched to your catalogue");
     check((await page.locator("button:has-text('Import')").count()) === 0, "a file with an unknown stock item cannot be imported");
