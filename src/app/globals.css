@@ -3,57 +3,74 @@
 @import "shadcn/tailwind.css";
 
 :root {
-  --paper: #f4f6f9;
+  --paper: #f3f5f9;
   --sheet: #ffffff;
-  --ink: #111a33;
-  --ink-muted: #4f5b76;
-  --stamp: #2336c7;
-  --highlighter: #ffd23f;
-  --line: #d9dee8;
+  --surface-subtle: #eaf0f8;
+  --ink: #0f1b38;
+  --ink-muted: #4b5876;
+  --stamp: #1d32a8;
+  --stamp-hover: #16278a;
+  --stamp-tint: #eef1fb;
+  --highlighter: #ffe066;
+  --line: #d6deea;
 
+  --ok: #136f45;
+  --ok-tint: #eaf7f0;
+  --check: #8f5800;
+  --check-tint: #fef5e4;
   --violation: #b42318;
-  --check: #8a5a00;
-  --na: #4f5b76;
-  --ok: #146c43;
+  --violation-tint: #fdeeed;
+  --na: #4b5876;
+  --na-tint: #eef2f7;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 200ms;
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-sheet: var(--sheet);
+  --color-surface-subtle: var(--surface-subtle);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-stamp: var(--stamp);
+  --color-stamp-hover: var(--stamp-hover);
+  --color-stamp-tint: var(--stamp-tint);
   --color-highlighter: var(--highlighter);
   --color-line: var(--line);
-  --color-violation: var(--violation);
-  --color-check: var(--check);
-  --color-na: var(--na);
   --color-ok: var(--ok);
+  --color-ok-tint: var(--ok-tint);
+  --color-check: var(--check);
+  --color-check-tint: var(--check-tint);
+  --color-violation: var(--violation);
+  --color-violation-tint: var(--violation-tint);
+  --color-na: var(--na);
+  --color-na-tint: var(--na-tint);
 
   --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
   --font-heading: var(--font-sans);
 
-  /* The only three sizes used in page bodies. The landing h1 and the wordmark are the exceptions. */
-  --text-heading: clamp(1.75rem, 3.2vw, 2.25rem);
-  --text-heading--line-height: 1.12;
-  --text-base: 1.0625rem;
-  --text-base--line-height: 1.6;
+  /* Three body sizes only (>= 14px). The landing hero h1 and brand wordmark are exempt. */
+  --text-heading: clamp(1.625rem, 2.8vw, 2.125rem);
+  --text-heading--line-height: 1.15;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55;
   --text-sm: 0.875rem;
-  --text-sm--line-height: 1.5;
-  --text-hero: clamp(3rem, 8.5vw, 7.5rem);
-  --text-hero--line-height: 0.95;
+  --text-sm--line-height: 1.45;
+  --text-hero: clamp(2.5rem, 5.5vw, 4rem);
+  --text-hero--line-height: 1.02;
 
-  --radius-sheet: 4px;
+  --radius-sheet: 6px;
   --radius-control: 8px;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 8px;
-  --radius-xl: 8px;
+  --radius-xl: 10px;
 
-  --shadow-lift: 0 1px 2px rgb(17 26 51 / 0.06), 0 8px 24px -12px rgb(17 26 51 / 0.18);
+  --shadow-sheet: 0 1px 2px rgb(15 27 56 / 0.05);
+  --shadow-lift: 0 1px 2px rgb(15 27 56 / 0.06), 0 8px 24px -12px rgb(15 27 56 / 0.16);
 
   /* shadcn/ui reads these names; they point at the tokens above */
   --color-background: var(--paper);
@@ -64,11 +81,11 @@
   --color-popover-foreground: var(--ink);
   --color-primary: var(--stamp);
   --color-primary-foreground: var(--sheet);
-  --color-secondary: var(--paper);
+  --color-secondary: var(--surface-subtle);
   --color-secondary-foreground: var(--ink);
-  --color-muted: var(--paper);
+  --color-muted: var(--surface-subtle);
   --color-muted-foreground: var(--ink-muted);
-  --color-accent: var(--paper);
+  --color-accent: var(--surface-subtle);
   --color-accent-foreground: var(--ink);
   --color-destructive: var(--violation);
   --color-border: var(--line);
@@ -87,10 +104,14 @@
   body {
     background: var(--paper);
     color: var(--ink);
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-size: var(--text-base);
-    line-height: 1.6;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+  }
+  blockquote,
+  .circular-quote {
+    font-family: var(--font-serif);
   }
   button,
   input,
@@ -105,6 +126,10 @@
   }
   a {
     text-underline-offset: 0.2em;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
   }
   time,
   dd,
@@ -118,8 +143,8 @@
     font-family: var(--font-sans);
     font-size: var(--text-heading);
     font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
     text-wrap: balance;
   }
   .hero-title {
@@ -127,11 +152,11 @@
     font-size: var(--text-hero);
     font-weight: 800;
     letter-spacing: -0.03em;
-    line-height: 0.95;
+    line-height: 1.02;
     text-wrap: balance;
   }
 
-  /* Highlighter: a verified quote gets the band, an unverified one a dotted underline. */
+  /* Highlighter: a verified quote gets the gold band, an unverified one a dotted underline. */
   .quote-verified {
     padding: 0.05em 0.2em;
     margin: 0 -0.2em;
@@ -147,7 +172,7 @@
     box-decoration-break: clone;
   }
   .quote-sweep {
-    animation: highlighter-sweep 640ms var(--ease-out) 500ms both;
+    animation: highlighter-sweep 640ms var(--ease-out) 300ms both;
   }
   .quote-unverified {
     text-decoration: underline dotted;
@@ -163,6 +188,17 @@
   }
   to {
     background-size: 100% 100%;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff;
+  }
+  .quote-verified {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 

@@ -19,10 +19,13 @@ export function ActionForm({
         {children}
       </fieldset>
       {state?.error && (
-        <p role="alert" className="mt-3 flex gap-2 font-sans text-sm text-violation">
+        <div
+          role="alert"
+          className="mt-3 flex items-start gap-2.5 rounded-control border border-violation/25 bg-violation-tint px-3.5 py-2.5 font-sans text-sm text-violation"
+        >
           <CircleX aria-hidden className="mt-0.5 size-4 shrink-0" />
-          {state.error}
-        </p>
+          <span>{state.error}</span>
+        </div>
       )}
     </form>
   );

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { CircleX } from "lucide-react";
-import { controlClass, labelClass } from "@/components/field-styles";
+import { CircleX, LogOut } from "lucide-react";
+import { signOut } from "@/app/(auth)/actions";
+import { controlClass, hintClass, labelClass } from "@/components/field-styles";
+import { AuthShell } from "@/components/site/AuthShell";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/session";
 import { getTenant } from "@/lib/tenancy";
@@ -22,26 +24,56 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const message = error ? messages[error] : undefined;
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-12 sm:px-6 sm:py-20">
-      <h1 className="heading">Set up your distributor</h1>
-      <p className="mt-2">Schemes, invoices and claims are kept under this name, and only your team can see them.</p>
-      {message && (
-        <p role="alert" className="mt-6 flex gap-2 font-sans text-violation">
-          <CircleX aria-hidden className="mt-0.5 size-5 shrink-0" />
-          {message}
+    <AuthShell
+      headerAction={
+        <form action={signOut}>
+          <Button type="submit" variant="ghost" size="sm" className="text-ink-muted hover:text-ink">
+            <LogOut aria-hidden className="size-4" />
+            Sign out
+          </Button>
+        </form>
+      }
+    >
+      <section className="rounded-sheet border border-line bg-sheet p-6 shadow-[var(--shadow-sheet)] sm:p-8">
+        <h1 className="heading">Set up your distributor</h1>
+        <p className="mt-2 text-ink-muted">
+          Schemes, invoices and claims are kept under this name, and only your team can see them.
         </p>
-      )}
-      <form action={setUpDistributor} className="mt-6 space-y-5 rounded-sheet border border-line bg-sheet p-4 sm:p-6">
-        <div className="space-y-2">
-          <label htmlFor="name" className={`${labelClass} block`}>
-            Distributor name
-          </label>
-          <input id="name" name="name" required minLength={2} maxLength={80} autoComplete="organization" className={controlClass} />
-        </div>
-        <Button type="submit" size="lg" className="w-full">
-          Continue
-        </Button>
-      </form>
-    </main>
+
+        {message && (
+          <div
+            role="alert"
+            className="mt-5 flex items-start gap-2.5 rounded-control border border-violation/30 bg-violation-tint px-3.5 py-2.5 font-sans text-sm font-medium text-violation"
+          >
+            <CircleX aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>{message}</span>
+          </div>
+        )}
+
+        <form action={setUpDistributor} className="mt-6 space-y-5">
+          <div className="space-y-2">
+            <label htmlFor="name" className={`${labelClass} block`}>
+              Distributor name
+            </label>
+            <input
+              id="name"
+              name="name"
+              required
+              minLength={2}
+              maxLength={80}
+              autoComplete="organization"
+              aria-describedby="name-hint"
+              className={controlClass}
+            />
+            <p id="name-hint" className={hintClass}>
+              Shown on your dashboard and printable claim summaries.
+            </p>
+          </div>
+          <Button type="submit" size="lg" className="w-full">
+            Continue
+          </Button>
+        </form>
+      </section>
+    </AuthShell>
   );
 }

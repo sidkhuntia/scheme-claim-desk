@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleX } from "lucide-react";
-import { controlClass, labelClass } from "@/components/field-styles";
+import { controlClass, hintClass, labelClass } from "@/components/field-styles";
 import { Button } from "@/components/ui/button";
 import { authErrorMessage } from "@/lib/auth/forms";
 import { signUp } from "../actions";
@@ -17,18 +17,21 @@ export default async function SignUpPage({
   const message = authErrorMessage(error, Number(retry) || undefined);
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-12 sm:px-6 sm:py-20">
+    <section className="rounded-sheet border border-line bg-sheet p-6 shadow-[var(--shadow-sheet)] sm:p-8">
       <h1 className="heading">Create an account</h1>
-      <p className="mt-2">An account keeps your distributor&apos;s data private to your team.</p>
+      <p className="mt-2 text-ink-muted">An account keeps your distributor&apos;s data private to your team.</p>
 
       {message && (
-        <p role="alert" className="mt-6 flex gap-2 font-sans text-violation">
-          <CircleX aria-hidden className="mt-0.5 size-5 shrink-0" />
-          {message}
-        </p>
+        <div
+          role="alert"
+          className="mt-5 flex items-start gap-2.5 rounded-control border border-violation/30 bg-violation-tint px-3.5 py-2.5 font-sans text-sm font-medium text-violation"
+        >
+          <CircleX aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>{message}</span>
+        </div>
       )}
 
-      <form action={signUp} className="mt-6 space-y-5 rounded-sheet border border-line bg-sheet p-4 sm:p-6">
+      <form action={signUp} className="mt-6 space-y-5">
         <div className="space-y-2">
           <label htmlFor="name" className={`${labelClass} block`}>
             Name <span className="font-normal text-ink-muted">(optional)</span>
@@ -55,7 +58,7 @@ export default async function SignUpPage({
             aria-describedby="password-hint"
             className={controlClass}
           />
-          <p id="password-hint" className="font-sans text-sm text-ink-muted">
+          <p id="password-hint" className={hintClass}>
             At least 8 characters.
           </p>
         </div>
@@ -64,12 +67,14 @@ export default async function SignUpPage({
         </Button>
       </form>
 
-      <p className="mt-6 font-sans">
-        Already registered?{" "}
-        <Link href="/sign-in" className="text-stamp">
-          Sign in
-        </Link>
-      </p>
-    </main>
+      <div className="mt-6 border-t border-line pt-5">
+        <p className="font-sans text-sm text-ink-muted">
+          Already registered?{" "}
+          <Link href="/sign-in" className="font-semibold text-stamp">
+            Sign in
+          </Link>
+        </p>
+      </div>
+    </section>
   );
 }
