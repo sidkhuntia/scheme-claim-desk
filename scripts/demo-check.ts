@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { parseCsv } from "../src/lib/csv";
 import { chromium, type Browser, type BrowserContext, type Locator, type Page } from "playwright-core";
 
 const local = JSON.parse(readFileSync("amplify.local.json", "utf8")).local;
@@ -195,6 +196,30 @@ async function main() {
     await a.goto(`${base}/schemes`, { waitUntil: "domcontentloaded" });
     await mainShows(a, "SUN-DEC-SLAB");
     check((await mainText(a)).includes("Confirmed"), "the schemes are confirmed");
+
+    // The original filed claims' support CSVs, before anything is changed: every one has rows, and
+    // its Total row is exactly the claim's stored total. Through the logged-in page, in its own tenant.
+    const filedClaims = sql(`select id, total_paise from public.claim where tenant_id = '${tenantA}' and status <> 'draft'`);
+    check(filedClaims.length === 8, `the demo starts with 8 filed claims (found ${filedClaims.length})`);
+    const exportProblems: string[] = [];
+    for (const claim of filedClaims) {
+      const id = String(claim.id);
+      const res = await a.request.get(`${base}/claims/${id}/support?format=csv`);
+      if (!res.ok() || !(res.headers()["content-type"] ?? "").includes("text/csv")) {
+        exportProblems.push(`${id}: HTTP ${res.status()} ${res.headers()["content-type"] ?? ""}`);
+        continue;
+      }
+      const rows = parseCsv(await res.text());
+      const total = rows.at(-1);
+      const dataRows = rows.slice(1, -1);
+      const toPaise = (rupees: string | undefined) => Math.round(Number(rupees) * 100);
+      const rowSum = dataRows.reduce((n, r) => n + toPaise(r[7]), 0);
+      const expected = Number(claim.total_paise);
+      if (total?.[0] !== "Total" || dataRows.length === 0 || toPaise(total[7]) !== expected || rowSum !== expected) {
+        exportProblems.push(`${id}: ${dataRows.length} rows, Total ${total?.[7]}, rows sum ${rowSum}, claim ${expected}`);
+      }
+    }
+    check(exportProblems.length === 0, `all ${filedClaims.length} filed claims' CSV exports have rows and a total equal to the claim${exportProblems.length ? `: ${exportProblems.join(" | ")}` : ""}`);
 
     // Both change their sample; one resets; the other's changes stay
     await buildDrafts(a);

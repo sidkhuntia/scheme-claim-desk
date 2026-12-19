@@ -77,6 +77,8 @@ PASS  coming back in the same browser reuses its sample, and makes no new one
 PASS  a browser that has not opened the demo cannot open a workspace
 PASS  the latest check is already there, 64 lines to fix
 PASS  the schemes are confirmed
+PASS  the demo starts with 8 filed claims (found 8)
+PASS  all 8 filed claims' CSV exports have rows and a total equal to the claim
 PASS  building claims in each demo creates drafts in that demo
 PASS  the reset button says it is resetting while it runs
 PASS  reset puts the second demo back: no drafts, in a fresh distributor

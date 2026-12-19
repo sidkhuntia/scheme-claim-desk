@@ -79,7 +79,7 @@ export async function loadClaim(db: Db, id: string): Promise<ClaimRow | null> {
 export async function loadFiledLineIds(db: Db): Promise<Set<string>> {
   const filed = (await loadClaims(db)).filter((c) => c.status !== "draft").map((c) => c.id);
   const ids = new Set<string>();
-  for (const part of chunks(filed, 50)) {
+  for (const part of chunks(filed, 25)) {
     const list = await fetchAll<{ invoice_line_id: string }>((a, b) => db.from("claim_line").select("invoice_line_id").in("claim_id", part).order("id").range(a, b));
     for (const l of list) ids.add(l.invoice_line_id);
   }
@@ -169,7 +169,7 @@ export async function buildDraftClaims(db: Db, tenantId: string): Promise<{ ok: 
   const { drafts, planned: claims, idByKey } = planned.plan;
   const versions = await loadVersionInfo(db);
 
-  for (const part of chunks(drafts.map((d) => d.id), 50)) {
+  for (const part of chunks(drafts.map((d) => d.id), 25)) {
     const gone = await db.from("claim").delete().in("id", part);
     if (gone.error) return { ok: false, message: "Could not replace the draft claims. Try again." };
   }
@@ -204,16 +204,19 @@ export async function buildDraftClaims(db: Db, tenantId: string): Promise<{ ok: 
   return { ok: true, summary };
 }
 
-export async function loadSupportLines(db: Db, claimId: string): Promise<SupportLine[]> {
+export async function loadSupportLines(db: Db, claim: Pick<ClaimRow, "id" | "totalPaise">): Promise<SupportLine[]> {
   const claimLines = await fetchAll<{ invoice_line_id: string; amount_paise: number; clause: { quote?: string; page?: number } | null }>((a, b) =>
-    db.from("claim_line").select("invoice_line_id, amount_paise, clause").eq("claim_id", claimId).order("id").range(a, b),
+    db.from("claim_line").select("invoice_line_id, amount_paise, clause").eq("claim_id", claim.id).order("id").range(a, b),
   );
+  if (!claimLines.length || claimLines.reduce((sum, line) => sum + Number(line.amount_paise), 0) !== claim.totalPaise) {
+    throw new Error("Claim support does not reconcile with the saved total.");
+  }
   const [stored, skus] = await Promise.all([loadLinesByIds(db, claimLines.map((l) => l.invoice_line_id)), loadCatalogueSkus(db)]);
   const byId = new Map(stored.map((s) => [s.id, s]));
   const skuName = new Map(skus.map((s) => [s.id, s.name]));
   return claimLines.flatMap((c): SupportLine[] => {
     const s = byId.get(c.invoice_line_id);
-    if (!s) return [];
+    if (!s) throw new Error("Missing invoice evidence for a claim line.");
     return [
       {
         invoiceLineId: c.invoice_line_id,

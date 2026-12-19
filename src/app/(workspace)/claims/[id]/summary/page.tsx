@@ -21,7 +21,7 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
   const claim = await loadClaim(db, id);
   if (!claim) notFound();
 
-  const [versions, lines] = await Promise.all([loadVersionInfo(db), loadSupportLines(db, id)]);
+  const [versions, lines] = await Promise.all([loadVersionInfo(db), loadSupportLines(db, claim)]);
   const v = versions.get(claim.ruleVersionId);
   const retailers = retailerTotals(lines);
   const quotes = [

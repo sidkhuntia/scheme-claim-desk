@@ -4,6 +4,8 @@ A distributor gives a shop 3% off a carton of biscuits. Its purchases qualify fo
 
 Built for AWS Amplify Your Ideas · **#commercial-potential**
 
+[Open the live application](https://scheme-claim-desk.amplify.app)
+
 ## Try it in two minutes
 
 1. Choose **Try the live demo**. The sample distributor has six confirmed schemes and three months of fictional sales.

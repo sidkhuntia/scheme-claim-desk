@@ -12,7 +12,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const db = await userClient();
   const claim = await loadClaim(db, id);
   if (!claim) return new Response("Not found", { status: 404 });
-  const [versions, lines] = await Promise.all([loadVersionInfo(db), loadSupportLines(db, id)]);
+  const [versions, lines] = await Promise.all([loadVersionInfo(db), loadSupportLines(db, claim).catch((error) => {
+    console.error("Claim export unavailable", error instanceof Error ? error.message : "Missing evidence");
+    return null;
+  })]);
+  if (!lines) return new Response("Incomplete claim evidence. Please retry.", { status: 503, headers: { "cache-control": "no-store" } });
   const v = versions.get(claim.ruleVersionId);
   const name = `support-${(v?.schemeCode ?? "claim").toLowerCase()}-${claim.period}`.replace(/[^a-z0-9-]/g, "-");
 

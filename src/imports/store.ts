@@ -291,11 +291,13 @@ export async function loadLinesByIds(db: Db, ids: readonly string[]): Promise<St
   const retailers = await fetchAll<{ id: string; name: string }>((a, b) => db.from("retailer").select("id, name").order("name").range(a, b));
   const name = new Map(retailers.map((r) => [r.id, r.name]));
   const out: StoredLine[] = [];
-  for (const part of chunks(ids, 100)) {
-    const { data } = await db
+  // PostgREST encodes filters in the URL. A 100-UUID list can exceed the hosted gateway limit.
+  for (const part of chunks(ids, 25)) {
+    const { data, error } = await db
       .from("invoice_line")
       .select("id, line_no, sku_id, brand_id, quantity, free_quantity, rate_paise, gross_paise, gst_paise, discount_given_paise, invoice(voucher_no, invoice_date, retailer_id)")
       .in("id", part);
+    if (error) throw new Error("Could not load invoice evidence", { cause: error });
     for (const l of rows<LineWithInvoice>(data)) {
       const inv = Array.isArray(l.invoice) ? l.invoice[0] : l.invoice;
       if (!inv) continue;

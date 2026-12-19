@@ -58,7 +58,7 @@ export default async function ClaimPage({
   const claim = await loadClaim(db, id);
   if (!claim) notFound();
 
-  const [versions, lines, workspace] = await Promise.all([loadVersionInfo(db), loadSupportLines(db, id), loadWorkspaceState(db)]);
+  const [versions, lines, workspace] = await Promise.all([loadVersionInfo(db), loadSupportLines(db, claim), loadWorkspaceState(db)]);
   const evidence = evidenceId ? await loadClaimEvidence(db, claim, evidenceId) : null;
   const stale = claim.status === "draft" ? staleSentence(evaluationFreshness(workspace.freshnessFacts)) : null;
   const v = versions.get(claim.ruleVersionId);
