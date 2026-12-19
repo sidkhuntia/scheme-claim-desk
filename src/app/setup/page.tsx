@@ -5,6 +5,7 @@ import { signOut } from "@/app/(auth)/actions";
 import { controlClass, hintClass, labelClass } from "@/components/field-styles";
 import { AuthShell } from "@/components/site/AuthShell";
 import { Button } from "@/components/ui/button";
+import { isDemoEmail } from "@/demo/account";
 import { requireUser } from "@/lib/auth/session";
 import { getTenant } from "@/lib/tenancy";
 import { setUpDistributor } from "./actions";
@@ -18,8 +19,9 @@ const messages: Record<string, string> = {
 };
 
 export default async function SetupPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  await requireUser();
+  const user = await requireUser();
   if (await getTenant()) redirect("/dashboard");
+  if (isDemoEmail(user.email)) redirect("/?demo=expired");
   const { error } = await searchParams;
   const message = error ? messages[error] : undefined;
 

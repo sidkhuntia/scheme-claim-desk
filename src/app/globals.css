@@ -2,30 +2,43 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/*
+ * Design tokens. Names from the earlier palette (paper, sheet, ink, stamp, line, ok, check,
+ * violation) are kept as aliases so existing screens keep working; the values follow the
+ * Scheme Claim Desk design specification.
+ */
 :root {
-  --paper: #f3f5f9;
-  --sheet: #ffffff;
-  --surface-subtle: #eaf0f8;
-  --ink: #0f1b38;
-  --ink-muted: #4b5876;
-  --stamp: #1d32a8;
-  --stamp-hover: #16278a;
-  --stamp-tint: #eef1fb;
-  --highlighter: #ffe066;
-  --line: #d6deea;
+  --paper: #f7f8fa; /* canvas */
+  --sheet: #ffffff; /* white surface */
+  --surface-subtle: #f1f4f7; /* secondary surface */
+  --ink: #151d2a; /* primary text */
+  --ink-secondary: #526071; /* secondary text */
+  --ink-muted: #526071; /* alias of secondary: passes 4.5:1 on canvas and white */
+  --ink-faint: #667085; /* muted metadata, used on white surfaces only */
+  --stamp: #175cd3; /* primary */
+  --stamp-hover: #1849a9;
+  --stamp-tint: #eff6ff; /* selected background */
+  --highlighter: #fde68a; /* source quotation highlight */
+  --line: #e1e6ec; /* divider */
+  --line-strong: #cbd3dd; /* strong border */
 
-  --ok: #136f45;
-  --ok-tint: #eaf7f0;
-  --check: #8f5800;
-  --check-tint: #fef5e4;
+  --ok: #067647;
+  --ok-tint: #ecfdf3;
+  --check: #93370d; /* needs review */
+  --check-tint: #fffaeb;
   --violation: #b42318;
-  --violation-tint: #fdeeed;
-  --na: #4b5876;
-  --na-tint: #eef2f7;
+  --violation-tint: #fef3f2;
+  --na: #526071;
+  --na-tint: #f1f4f7;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 160ms;
-  --duration-base: 200ms;
+  --duration-hover: 140ms;
+  --duration-fast: 140ms;
+  --duration-base: 200ms; /* drawers */
+
+  --sidebar-width: 232px;
+  --topbar-height: 60px;
+  --content-max: 1440px;
 }
 
 @theme inline {
@@ -33,12 +46,15 @@
   --color-sheet: var(--sheet);
   --color-surface-subtle: var(--surface-subtle);
   --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
   --color-stamp: var(--stamp);
   --color-stamp-hover: var(--stamp-hover);
   --color-stamp-tint: var(--stamp-tint);
   --color-highlighter: var(--highlighter);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-ok: var(--ok);
   --color-ok-tint: var(--ok-tint);
   --color-check: var(--check);
@@ -48,29 +64,42 @@
   --color-na: var(--na);
   --color-na-tint: var(--na-tint);
 
-  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
   --font-heading: var(--font-sans);
 
-  /* Three body sizes only (>= 14px). The landing hero h1 and brand wordmark are exempt. */
-  --text-heading: clamp(1.625rem, 2.8vw, 2.125rem);
-  --text-heading--line-height: 1.15;
-  --text-base: 1rem;
-  --text-base--line-height: 1.55;
-  --text-sm: 0.875rem;
+  /* Body and rows 14px, metadata 13px. Larger sizes are for titles and key figures. */
+  --text-xs: 0.8125rem; /* 13px metadata */
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem; /* 14px */
   --text-sm--line-height: 1.45;
-  --text-hero: clamp(2.5rem, 5.5vw, 4rem);
-  --text-hero--line-height: 1.02;
+  --text-base: 0.875rem; /* 14px: body and rows */
+  --text-base--line-height: 1.5;
+  --text-lg: 1.0625rem; /* 17px section title */
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.0625rem;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 1.625rem; /* 26px secondary amount */
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 1.75rem; /* 28px workspace title */
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 2.5rem; /* 40px primary amount */
+  --text-4xl--line-height: 1.1;
+  --text-heading: 1.75rem;
+  --text-heading--line-height: 1.2;
+  --text-hero: 2.5rem; /* landing title, 64px from md */
+  --text-hero--line-height: 1.05;
 
-  --radius-sheet: 6px;
+  --radius-sheet: 10px; /* panels */
   --radius-control: 8px;
+  --radius-dialog: 14px;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 8px;
   --radius-xl: 10px;
 
-  --shadow-sheet: 0 1px 2px rgb(15 27 56 / 0.05);
-  --shadow-lift: 0 1px 2px rgb(15 27 56 / 0.06), 0 8px 24px -12px rgb(15 27 56 / 0.16);
+  --shadow-sheet: none;
+  --shadow-lift: 0 8px 24px -12px rgb(21 29 42 / 0.18);
 
   /* shadcn/ui reads these names; they point at the tokens above */
   --color-background: var(--paper);
@@ -89,7 +118,7 @@
   --color-accent-foreground: var(--ink);
   --color-destructive: var(--violation);
   --color-border: var(--line);
-  --color-input: var(--line);
+  --color-input: var(--line-strong);
   --color-ring: var(--stamp);
 }
 
@@ -106,7 +135,8 @@
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: var(--text-base);
-    line-height: 1.55;
+    line-height: 1.5;
+    font-feature-settings: "cv11", "ss03";
     -webkit-font-smoothing: antialiased;
   }
   blockquote,
@@ -127,9 +157,9 @@
   a {
     text-underline-offset: 0.2em;
     transition:
-      color var(--duration-fast) var(--ease-out),
-      border-color var(--duration-fast) var(--ease-out),
-      background-color var(--duration-fast) var(--ease-out);
+      color var(--duration-hover) var(--ease-out),
+      border-color var(--duration-hover) var(--ease-out),
+      background-color var(--duration-hover) var(--ease-out);
   }
   time,
   dd,
@@ -139,24 +169,143 @@
 }
 
 @layer components {
+  /* Workspace title, 28px / 600. */
   .heading {
     font-family: var(--font-sans);
     font-size: var(--text-heading);
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
     text-wrap: balance;
   }
+  /* Landing title, 40px on mobile and 64px from the md breakpoint. */
   .hero-title {
     font-family: var(--font-sans);
     font-size: var(--text-hero);
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -0.03em;
-    line-height: 1.02;
+    line-height: 1.05;
     text-wrap: balance;
   }
+  @media (min-width: 768px) {
+    .hero-title {
+      font-size: 4rem;
+    }
+  }
+  /* Hero title beside the sample invoice: 48px from lg, where the column is narrower. */
+  @media (min-width: 1024px) {
+    .hero-title.hero-title-split {
+      font-size: 3rem;
+    }
+  }
+  /* Landing section title, 30px on mobile and 40px from md. */
+  .landing-title {
+    font-family: var(--font-sans);
+    font-size: 1.875rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  @media (min-width: 768px) {
+    .landing-title {
+      font-size: 2.5rem;
+    }
+  }
+  /* Section title inside a workspace page, 17px / 600. */
+  .section-title {
+    font-family: var(--font-sans);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+  /* Key figures: 40px primary, 26px secondary. Always tabular, always 600. */
+  .amount-primary {
+    font-size: var(--text-4xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .amount-secondary {
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Metadata line, 13px. */
+  .meta {
+    font-size: var(--text-xs);
+    color: var(--ink-faint);
+  }
 
-  /* Highlighter: a verified quote gets the gold band, an unverified one a dotted underline. */
+  /* Panels: one flat surface with a divider border, never nested. */
+  .panel {
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sheet);
+  }
+
+  /* Ledger table. Header 40px, rows at least 48px, amounts right-aligned. */
+  .ledger {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+  .ledger thead th {
+    height: 40px;
+    padding: 0 12px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-secondary);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .ledger tbody td {
+    min-height: 48px;
+    height: 48px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  .ledger tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .ledger tbody tr {
+    transition: background-color var(--duration-hover) var(--ease-out);
+  }
+  .ledger tbody tr:hover {
+    background: var(--surface-subtle);
+  }
+  @media (max-width: 639px) {
+    .ledger thead th,
+    .ledger tbody td {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+  }
+  .ledger .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Loading placeholder. Pulses only when motion is allowed. */
+  .skeleton {
+    background: var(--surface-subtle);
+    border-radius: var(--radius-control);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton {
+      animation: skeleton-pulse 1.4s ease-in-out infinite;
+    }
+  }
+
+  /* Highlighter: a verified quote gets the highlight band, an unverified one a dotted underline. */
   .quote-verified {
     padding: 0.05em 0.2em;
     margin: 0 -0.2em;
@@ -191,7 +340,21 @@
   }
 }
 
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
 @media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
   html,
   body {
     background: #ffffff;
@@ -208,6 +371,7 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

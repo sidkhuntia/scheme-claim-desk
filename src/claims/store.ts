@@ -3,6 +3,7 @@ import { buildClaims, lineKey, type LineResult } from "@/engine";
 import { chunks, fetchAll, rows } from "@/lib/data";
 import type { userClient } from "@/lib/db";
 import { loadCatalogueSkus, loadLatestRun, loadLines, loadLinesByIds, loadResults } from "@/imports/store";
+import { awaitingPayment } from "./awaiting";
 import { figures, statusAfterPayment } from "./figures";
 import type { SupportLine } from "./support";
 import type { ClaimStatus } from "./types";
@@ -87,23 +88,26 @@ export async function loadFiledLineIds(db: Db): Promise<Set<string>> {
 
 export type BuildSummary = { claims: number; lines: number; totalPaise: number; supplements: number };
 
-// Builds a draft claim for every scheme and month from the latest check. Drafts are made again
-// from scratch each time, so they always match the latest check. A filed claim is never touched
-// and its lines are never claimed twice. Lines of a month that is already filed, because they were
-// missed or changed since, go into a supplementary claim for that scheme and month.
-export async function buildDraftClaims(db: Db, tenantId: string): Promise<{ ok: true; summary: BuildSummary } | { ok: false; message: string }> {
+export type PlannedClaim = {
+  ruleVersionId: string;
+  month: string;
+  // 1 for a scheme and month not filed before; above 1 adds to a month already filed.
+  part: number;
+  lines: { lineKey: string; amountPaise: number; clause: unknown }[];
+  totalPaise: number;
+};
+
+type Plan = { drafts: ClaimRow[]; planned: PlannedClaim[]; idByKey: Map<string, string> };
+
+// What building would make, without writing anything: the claims for every scheme and month from
+// the latest check, leaving out lines already in a filed claim. Shared by the preview and the build,
+// so what a person is shown is what is created.
+async function planClaims(db: Db): Promise<{ ok: true; plan: Plan; runId: string } | { ok: false; message: string }> {
   const run = await loadLatestRun(db);
   if (!run) return { ok: false, message: "Check the invoices first. Claims are built from the latest check." };
 
-  const [stored, results, versions, existing] = await Promise.all([loadLines(db), loadResults(db, run.id), loadVersionInfo(db), loadClaims(db)]);
+  const [stored, results, existing] = await Promise.all([loadLines(db), loadResults(db, run.id), loadClaims(db)]);
   const lineById = new Map(stored.map((s) => [s.id, s]));
-
-  const drafts = existing.filter((c) => c.status === "draft");
-  for (const part of chunks(drafts.map((d) => d.id), 50)) {
-    const gone = await db.from("claim").delete().in("id", part);
-    if (gone.error) return { ok: false, message: "Could not replace the draft claims. Try again." };
-  }
-
   const filedIds = await loadFiledLineIds(db);
   const alreadyClaimed = new Set<string>();
   for (const id of filedIds) {
@@ -125,18 +129,61 @@ export async function buildDraftClaims(db: Db, tenantId: string): Promise<{ ok: 
     const key = `${c.ruleVersionId}|${c.period}`;
     filedParts.set(key, Math.max(filedParts.get(key) ?? 0, c.part));
   }
-  const summary: BuildSummary = { claims: 0, lines: 0, totalPaise: 0, supplements: 0 };
+  const planned: PlannedClaim[] = built.map((claim) => ({
+    ruleVersionId: claim.ruleVersionId,
+    month: claim.month,
+    part: (filedParts.get(`${claim.ruleVersionId}|${claim.month}`) ?? 0) + 1,
+    lines: claim.lines,
+    totalPaise: claim.totalPaise,
+  }));
+  return { ok: true, plan: { drafts: existing.filter((c) => c.status === "draft"), planned, idByKey }, runId: run.id };
+}
 
-  for (const claim of built) {
-    const part = (filedParts.get(`${claim.ruleVersionId}|${claim.month}`) ?? 0) + 1;
-    if (part > 1) summary.supplements++;
+export type ClaimPreviewRow = { ruleVersionId: string; schemeCode: string; brandName: string; month: string; part: number; lines: number; totalPaise: number };
+export type ClaimPreview = { rows: ClaimPreviewRow[]; replacesDrafts: number };
+
+// The claims a build would make, for the person to read before anything is created.
+export async function previewDraftClaims(db: Db): Promise<{ ok: true; preview: ClaimPreview } | { ok: false; message: string }> {
+  const planned = await planClaims(db);
+  if (!planned.ok) return planned;
+  const versions = await loadVersionInfo(db);
+  return {
+    ok: true,
+    preview: {
+      replacesDrafts: planned.plan.drafts.length,
+      rows: planned.plan.planned.map((c) => {
+        const v = versions.get(c.ruleVersionId);
+        return { ruleVersionId: c.ruleVersionId, schemeCode: v?.schemeCode ?? "Scheme", brandName: v?.brandName ?? "", month: c.month, part: c.part, lines: c.lines.length, totalPaise: c.totalPaise };
+      }),
+    },
+  };
+}
+
+// Builds a draft claim for every scheme and month from the latest check. Drafts are made again
+// from scratch each time, so they always match the latest check. A filed claim is never touched
+// and its lines are never claimed twice. Lines of a month that is already filed, because they were
+// missed or changed since, go into a supplementary claim for that scheme and month.
+export async function buildDraftClaims(db: Db, tenantId: string): Promise<{ ok: true; summary: BuildSummary } | { ok: false; message: string }> {
+  const planned = await planClaims(db);
+  if (!planned.ok) return planned;
+  const { drafts, planned: claims, idByKey } = planned.plan;
+  const versions = await loadVersionInfo(db);
+
+  for (const part of chunks(drafts.map((d) => d.id), 50)) {
+    const gone = await db.from("claim").delete().in("id", part);
+    if (gone.error) return { ok: false, message: "Could not replace the draft claims. Try again." };
+  }
+
+  const summary: BuildSummary = { claims: 0, lines: 0, totalPaise: 0, supplements: 0 };
+  for (const claim of claims) {
+    if (claim.part > 1) summary.supplements++;
     const made = await db
       .from("claim")
       .insert({
         tenant_id: tenantId,
         rule_version_id: claim.ruleVersionId,
         period: claim.month,
-        part,
+        part: claim.part,
         status: "draft",
         deadline: versions.get(claim.ruleVersionId)?.deadline ?? null,
         total_paise: claim.totalPaise,
@@ -169,6 +216,7 @@ export async function loadSupportLines(db: Db, claimId: string): Promise<Support
     if (!s) return [];
     return [
       {
+        invoiceLineId: c.invoice_line_id,
         retailer: s.retailerName,
         voucherNo: s.line.voucherNo,
         date: s.line.date,
@@ -221,6 +269,12 @@ export async function loadDashboard(db: Db) {
     }),
   });
   const brandNames = new Map([...versions.values()].map((v) => [v.brandId, v.brandName]));
-  const attention = results.filter((r) => r.status === "benefit_mismatch" || r.status === "outside_window" || r.status === "sku_not_covered").length;
-  return { run, figs, brandNames, claims, versions, attention };
+  // Lines whose discount the schemes do not allow. These are lines, never invoices: one invoice can have several.
+  const flagged = results.filter((r) => r.status === "benefit_mismatch" || r.status === "outside_window" || r.status === "sku_not_covered");
+  const review = {
+    lines: flagged.length,
+    // Given beyond what the schemes allow. Potential excess, kept apart from what brands owe.
+    excessPaise: flagged.reduce((n, r) => n + Math.max(0, r.variancePaise), 0),
+  };
+  return { run, figs, brandNames, claims, versions, review, awaiting: awaitingPayment(claims) };
 }

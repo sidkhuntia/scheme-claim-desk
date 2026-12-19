@@ -1,0 +1,97 @@
+$ tsx --conditions=react-server scripts/intake-check.ts
+PASS  checking the item master shows a preview of its items
+PASS  the steps say the person is at Confirm
+PASS  checking writes nothing
+PASS  cancelling after the check leaves the catalogue as it was
+PASS  the item master import creates the three brands
+PASS  and 60 items
+PASS  searching the catalogue finds an item by name
+PASS  importing the same file twice does not duplicate items
+PASS  with no model configured the upload opens the manual form and says why
+PASS  nothing is invented when the model is unavailable
+PASS  an empty card cannot be confirmed
+PASS  a hand-entered card can be confirmed once complete and mapped
+PASS  the card counts how many fields are checked
+PASS  confirming lists the scheme as confirmed
+PASS  the circular text marks the quotes in place (7 marks)
+PASS  every field links to its quote (9 links, 9 anchors)
+PASS  every field read from the PDF says its source matched (9)
+PASS  a clean reading can be confirmed straight away
+PASS  and says there is nothing left to review
+PASS  the rule card has no horizontal overflow on desktop
+PASS  the rule card has no horizontal overflow at 390 px
+PASS  on a phone the circular starts behind its tab
+PASS  following Show in circular opens the circular and shows the quotation
+PASS  a confirmed version offers only a new version, no edits
+PASS  editing makes version 2 as a draft with the same values
+PASS  an edited field says it was entered by the person
+PASS  comparing with version 1 lists only the field that changed
+PASS  both versions of the scheme are kept
+PASS  a photo reading cannot be confirmed before the person checks it
+PASS  the card marks the fields read from the picture as needing review (5)
+PASS  after checking every field and answering both questions the photo card can be confirmed
+PASS  an unsupported circular says so
+PASS  it is listed as not supported yet
+PASS  the list can be narrowed to the schemes not supported yet
+PASS  all schemes are listed again, none waiting for review
+PASS  a distributor from another tenant gets the not-found page for this rule card (status 200)
+PASS  no page errors or server errors
+ALL CHECKS PASSED
+
+$ tsx scripts/flow-check.ts
+PASS  the health route reaches the database
+PASS  a signed-out visitor is sent to sign in
+PASS  sign-up and setup land on the dashboard
+PASS  the dashboard shows the distributor's name
+PASS  a new distributor's dashboard says no check has been run
+PASS  the navigation lists every section of the workspace
+PASS  /catalogue opens for a signed-in user (Item catalogue)
+PASS  /schemes opens for a signed-in user (Schemes)
+PASS  /invoices opens for a signed-in user (Sales register)
+PASS  /results opens for a signed-in user (Invoice review)
+PASS  /claims opens for a signed-in user (Claims)
+PASS  /daily opens for a signed-in user (Daily check)
+PASS  after sign-out the dashboard needs a sign-in again
+PASS  signing in again goes straight to the same distributor
+PASS  a user who already has a distributor cannot set up another
+PASS  the phone menu opens and leads to a section
+PASS  /dashboard has no overflow at 390 px
+PASS  /catalogue has no overflow at 390 px
+PASS  no page errors or server errors
+ALL CHECKS PASSED
+
+$ tsx --conditions=react-server scripts/demo-check.ts
+PASS  the landing page offers Try the live demo
+PASS  the start button says it is setting up while the demo is made
+PASS  and it cannot be pressed a second time
+PASS  the demo opens on the sample distributor
+PASS  the dashboard shows ₹1,35,890.80 not yet claimed, as in the golden file
+PASS  and ₹4,884.20 short paid
+PASS  sample workspace and files are visible
+PASS  the demo is a distributor of its own, flagged as a demo
+PASS  a second browser gets its own demo account
+PASS  and its own sample distributor
+PASS  which shows the same headline
+PASS  the first browser's sample was not touched by the second starting
+PASS  coming back in the same browser reuses its sample, and makes no new one
+PASS  a browser that has not opened the demo cannot open a workspace
+PASS  the latest check is already there, 64 lines to fix
+PASS  the schemes are confirmed
+PASS  building claims in each demo creates drafts in that demo
+PASS  the reset button says it is resetting while it runs
+PASS  reset puts the second demo back: no drafts, in a fresh distributor
+PASS  and the old copy of it is gone
+PASS  the first demo's drafts are still there after the second was reset
+PASS  the reset says only this browser's copy was reset
+PASS  and the headline is the same again
+PASS  the invoices are all there
+PASS  resetting the first demo puts it back too
+PASS  and leaves the second demo's new drafts alone
+PASS  the first demo's invoices are all there
+PASS  landing has no overflow at 1440 px
+PASS  dashboard has no overflow at 1440 px
+PASS  the run made 2 demo accounts and has deleted them
+PASS  the demo distributors that were there before are untouched
+PASS  no user that was there before was removed
+PASS  and nothing this run made is left behind
+ALL CHECKS PASSED

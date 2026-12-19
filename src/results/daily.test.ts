@@ -59,3 +59,44 @@ describe("checkToday", () => {
     expect(() => checkToday(fresh, stored, ids, rules, item)).not.toThrow();
   });
 });
+
+describe("checkToday on the six sample invoices", () => {
+  const out = checkToday(asResolved(), stored, ids, rules, item);
+  const by = Object.fromEntries(out.rows.map((r) => [r.voucherNo, r]));
+
+  it("two qualify and four need attention", () => {
+    expect(out.matches).toBe(2);
+    expect(out.toFix).toBe(4);
+    expect(["INV-2288", "INV-2289"].map((v) => by[v].attention)).toEqual([false, false]);
+  });
+
+  it("gives each of the four its own outcome", () => {
+    expect(by["INV-2290"].evidence.status).toBe("benefit_mismatch");
+    expect(by["INV-2290"].evidence.differencePaise).toBeLessThan(0); // under-given
+    expect(by["INV-2291"].text).toContain("the slab is 2%"); // wrong slab
+    expect(by["INV-2292"].evidence.status).toBe("outside_window"); // outside the scheme period
+    expect(by["INV-2293"].evidence.status).toBe("sku_not_covered"); // excluded SKU
+  });
+
+  it("INV-2291: ₹79.20 given, ₹52.80 allowed, ₹26.40 excess", () => {
+    expect([by["INV-2291"].givenPaise, by["INV-2291"].expectedPaise, by["INV-2291"].variancePaise]).toEqual([7920, 5280, 2640]);
+  });
+
+  it("totals excess given and the shortfall owed to a retailer apart", () => {
+    expect(out.excessPaise).toBe(2640 + 32000 + 3800);
+    expect(out.shortfallPaise).toBe(15360);
+  });
+
+  it("counts a voucher that is already stored, and saves only the new ones", () => {
+    const again = checkToday(asResolved(), [...stored, ...sample.daily.slice(0, 2).map((line) => ({ id: lineKey(line), line, retailerName: name.get(line.retailerId)! }))], ids, rules, item);
+    expect(again.storedVouchers).toBe(2);
+    expect(again.newVouchers).toBe(4);
+    expect(again.rows.filter((r) => r.alreadyStored).map((r) => r.voucherNo)).toEqual(["INV-2288", "INV-2289"]);
+    expect(out.newVouchers).toBe(6);
+  });
+
+  it("builds only from the stored result: the source file is the one the app serves", () => {
+    const csv = readFileSync("public/samples/daily-check-28-dec.csv", "utf8");
+    expect(csv.split("\n").filter((l) => l.includes(",Sales,")).map((l) => l.split(",")[3])).toEqual(["INV-2288", "INV-2289", "INV-2290", "INV-2291", "INV-2292", "INV-2293"]);
+  });
+});

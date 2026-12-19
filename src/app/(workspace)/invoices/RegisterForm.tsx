@@ -6,6 +6,9 @@ import { ArrowRight, CheckCircle2, CircleX, Info, Sparkles } from "lucide-react"
 import { DropzoneInput } from "@/components/desk/DropzoneInput";
 import { StatusPill } from "@/components/desk/StatusPill";
 import { ColumnFields, FilePreview, FileProblems } from "@/components/register/FileSummary";
+import { Stepper } from "@/components/register/Stepper";
+import { importStep } from "@/imports/steps";
+import { formatDate } from "@/lib/format";
 import { submitTo } from "@/components/register/submit";
 import { Button } from "@/components/ui/button";
 import { registerAction, type RegisterState } from "./actions";
@@ -22,22 +25,37 @@ export function RegisterForm() {
         summary.skippedVouchers > 0),
   );
 
+  const step = importStep({
+    checked: Boolean(summary),
+    mappingProblem: Boolean(summary?.mappingProblem),
+    needsFixing: hasProblems,
+    ready: Boolean(summary?.ready),
+    imported: Boolean(state?.imported),
+  });
+
   return (
     <form onSubmit={submitTo(run)} className="space-y-6">
-      <section className="overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]">
+      <Stepper step={step} />
+
+      <section className="panel overflow-hidden">
         <div className="p-5 sm:p-6">
           <DropzoneInput
             id="file"
             name="file"
             label="Sales register (CSV or Excel)"
             accept=".csv,.xlsx,text/csv"
-            hint="A Tally sales register export, or any file with one row per invoice line. Importing a file again, or an overlapping one, never duplicates an invoice."
+            hint="A sales register export from your billing software, with one row per invoice line. Importing a file again, or an overlapping one, never duplicates an invoice."
             required
             disabled={pending}
           />
           <input type="hidden" name="version" value={state?.version ?? 0} />
         </div>
 
+        {summary?.mappingProblem && (
+          <p className="px-5 py-3 text-sm text-ink-secondary">
+            AI suggestions send column headings and up to eight sample rows to OpenRouter and its provider. You can select the columns manually instead.
+          </p>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-subtle/40 px-5 py-4 sm:px-6">
           <div className="flex flex-wrap items-center gap-2.5">
             <Button
@@ -120,8 +138,34 @@ export function RegisterForm() {
       {summary && (
         <div
           key={state?.version ?? 0}
-          className="divide-y divide-line overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]"
+          className="panel divide-y divide-line overflow-hidden"
         >
+          <div className="p-5 sm:p-6">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 font-sans text-sm sm:grid-cols-4">
+              <div className="col-span-2 min-w-0">
+                <dt className="meta">File</dt>
+                <dd title={summary.fileName} className="truncate font-semibold text-ink">
+                  {summary.fileName}
+                </dd>
+              </div>
+              <div>
+                <dt className="meta">Lines</dt>
+                <dd className="tabular font-semibold text-ink">{summary.lineCount.toLocaleString("en-IN")}</dd>
+              </div>
+              <div>
+                <dt className="meta">Invoices</dt>
+                <dd className="tabular font-semibold text-ink">{summary.voucherCount.toLocaleString("en-IN")}</dd>
+              </div>
+              {summary.from && summary.to && (
+                <div className="col-span-2">
+                  <dt className="meta">Dates</dt>
+                  <dd className="tabular font-semibold text-ink">
+                    {formatDate(summary.from)} to {formatDate(summary.to)}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
           <div className="p-5 sm:p-6">
             <ColumnFields summary={summary} />
           </div>

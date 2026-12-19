@@ -2,34 +2,47 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { signInOnServer, signUpOnServer } from "@/lib/auth/server";
-import { getSessionUser } from "@/lib/auth/session";
+import { after } from "next/server";
+import { signUpOnServer } from "@/lib/auth/server";
+import { getSessionUser, readSessionUser } from "@/lib/auth/session";
 import { getTenant, requireTenant } from "@/lib/tenancy";
-import { resetDemo } from "@/demo/start";
+import { isDemoEmail, newDemoCredentials } from "@/demo/account";
+import { purgeStaleDemos, resetDemo } from "@/demo/start";
 
-const EMAIL = "demo@scheme-claim-desk.example";
-// The demo account only ever sees the demo distributor, so its password is not a secret.
-const PASSWORD = process.env.DEMO_PASSWORD?.trim() || "claim-desk-demo-2026";
-
+// One click opens a sample distributor that belongs to this browser alone. Coming back in the same
+// browser returns to the same sample; another browser gets its own, so nobody sees or resets
+// anyone else's changes.
 export async function tryDemo() {
-  let result = await signInOnServer(EMAIL, PASSWORD);
-  if (!result.ok && result.error !== "unreachable") result = await signUpOnServer(EMAIL, PASSWORD, "Demo");
+  const current = await getSessionUser();
+  if (current && isDemoEmail(current.email)) {
+    if (await getTenant()) redirect("/dashboard");
+    // Its sample expired or never finished: build it again for the same visitor.
+    try {
+      await resetDemo(current);
+    } catch {
+      redirect("/?demo=seed");
+    }
+    redirect("/dashboard");
+  }
+
+  const { email, password } = newDemoCredentials();
+  const result = await signUpOnServer(email, password, "Demo visitor");
   if (!result.ok) redirect(`/?demo=${result.error}`);
   const { name, value, options } = result.cookie;
   (await cookies()).set(name, value, options);
 
-  const user = await getSessionUser();
+  const user = await readSessionUser();
   if (!user) redirect("/?demo=unknown");
-  if (!(await getTenant())) {
-    try {
-      await resetDemo(user);
-    } catch {
-      redirect("/?demo=seed");
-    }
+  try {
+    await resetDemo(user);
+  } catch {
+    redirect("/?demo=seed");
   }
+  after(() => purgeStaleDemos().catch(() => undefined));
   redirect("/dashboard");
 }
 
+// Resets the signed-in visitor's own sample. A distributor that is not a demo is never reset.
 export async function resetDemoAction() {
   const { user, tenant } = await requireTenant();
   if (!tenant.isDemo) redirect("/dashboard");

@@ -190,6 +190,9 @@ export async function freshDemoTenant(admin: Admin, userId: string): Promise<str
   const tenantId = ids(made.data)[0]?.id;
   if (!tenantId) throw new Error(`tenant: ${made.error?.message}`);
   const joined = await admin.from("membership").insert({ tenant_id: tenantId, user_id: userId, role: "owner" });
-  if (joined.error) throw new Error(`membership: ${joined.error.message}`);
+  if (joined.error) {
+    await admin.from("tenant").delete().eq("id", tenantId).eq("is_demo", true);
+    throw new Error(`membership: ${joined.error.message}`);
+  }
   return tenantId;
 }

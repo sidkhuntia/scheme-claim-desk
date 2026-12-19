@@ -5,8 +5,8 @@
     "preview": {}
   },
   "deploy": {
-    "install": "npm install -g pnpm@12.25.1 && pnpm install --frozen-lockfile",
-    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "install": "npm install -g pnpm@12.29.0 && pnpm install --frozen-lockfile",
+    "build": "npx --yes @aws-amplifygen3/adapter-nextjs@1.1.0",
     "output_directory": ".amplify"
   },
   "backend": {

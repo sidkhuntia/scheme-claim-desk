@@ -58,7 +58,11 @@ export async function uploadCircular(_prev: UploadState, formData: FormData): Pr
   const ctx = { catalogue, brandName: brand.name };
 
   const circularId = crypto.randomUUID();
-  const s3Key = await archive(tenant.id, circularId, checked.data);
+  const s3Key = tenant.isDemo ? null : await archive(tenant.id, circularId, checked.data);
+
+  if (!tenant.isDemo && process.env.BUCKET_NAME && !s3Key) {
+    return { error: "The original could not be archived. Try uploading again before reviewing this rule." };
+  }
 
   let notice: AiError | null = null;
   let draft = blankDraft();

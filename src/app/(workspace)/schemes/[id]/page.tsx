@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AlertTriangle, CheckCircle2, ChevronDown, CircleX, ExternalLink, FileText } from "lucide-react";
+import { ChevronDown, CircleX, ExternalLink, FileText } from "lucide-react";
 import { ActionForm } from "@/components/ActionForm";
 import { PageHeader } from "@/components/desk/PageHeader";
 import { StatusPill, type StatusIcon, type StatusTone } from "@/components/desk/StatusPill";
@@ -14,11 +14,12 @@ import { requireTenant } from "@/lib/tenancy";
 import { ambiguitiesOf } from "@/intake/draft";
 import { ALLOWED_FIELDS, FIELD_KEYS, FIELD_LABELS, type FieldKey } from "@/intake/fields";
 import { describeValue, SCHEME_TYPE_LABELS } from "@/intake/input";
-import { statusOf, type Tone } from "@/intake/labels";
+import { REVIEW_TONE, compareDrafts, groupFields, isUnresolved, nextUnresolved, reviewLabel, type ReviewLabel, type ReviewTone } from "@/intake/review";
 import type { Mapping } from "@/intake/mapping";
 import { describeBlocker, readiness } from "@/intake/state";
-import { loadCatalogue, loadVersion, type VersionView } from "@/intake/store";
+import { listSchemeVersions, loadCatalogue, loadVersion, type VersionView } from "@/intake/store";
 import { CircularText } from "./CircularText";
+import { ReviewPanes } from "./ReviewPanes";
 import { FieldControl } from "./FieldControl";
 import { confirmRule, editAsNewVersion, editVersion, saveAsUnsupported } from "./actions";
 
@@ -37,20 +38,17 @@ function isAiError(code: string | undefined): code is AiError {
   return code !== undefined && AI_CODES.some((c) => c === code);
 }
 
-function fieldPillMeta(tone: Tone): { tone: StatusTone; icon: StatusIcon } {
+function labelPill(label: ReviewLabel): { tone: StatusTone; icon: StatusIcon } {
+  const tone: ReviewTone = REVIEW_TONE[label];
   switch (tone) {
     case "ok":
       return { tone: "ok", icon: "check" };
-    case "own":
+    case "neutral":
       return { tone: "neutral", icon: "user" };
     case "check":
       return { tone: "check", icon: "alert" };
     case "bad":
       return { tone: "violation", icon: "error" };
-    default: {
-      const _exhaustive: never = tone;
-      return _exhaustive;
-    }
   }
 }
 
@@ -103,10 +101,10 @@ export default async function RuleCardPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ai?: string }>;
+  searchParams: Promise<{ ai?: string; compare?: string }>;
 }) {
   const { id } = await params;
-  const { ai } = await searchParams;
+  const { ai, compare } = await searchParams;
   await requireTenant();
   const db = await userClient();
   const view = await loadVersion(db, id);
@@ -133,11 +131,24 @@ export default async function RuleCardPage({
         ? { ...view.circular.document, hasTextLayer: true }
         : null;
 
+  const siblings = await listSchemeVersions(db, view.schemeId);
+  const others = siblings.filter((v) => v.id !== view.id);
+  const compareWith = others.find((v) => v.id === compare) ?? null;
+  const changes = compareWith
+    ? compareDrafts(
+        compareWith.version < view.version ? compareWith.draft : draft,
+        compareWith.version < view.version ? draft : compareWith.draft,
+        FIELD_KEYS,
+      )
+    : [];
+  const groups = groupFields(keys);
+  const nextKey = nextUnresolved(keys, draft, questions);
+
   const versionBadge = versionStatusMeta(view.status);
   const displayTitle = `${view.schemeCode.startsWith("UNREAD-") ? "New circular" : view.schemeCode} v${view.version}`;
   const verifiedFieldCount = keys.filter((k) => {
     const f = draft.fields[k];
-    return f && (f.status === "verified" || f.status === "user");
+    return f && !isUnresolved(reviewLabel(f));
   }).length;
   const totalBlockers = ready.blockers.length + ready.mappingBlockers.length;
 
@@ -151,7 +162,7 @@ export default async function RuleCardPage({
   );
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+    <main className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <PageHeader
         backLink={{ href: "/schemes", label: "All schemes" }}
         title={displayTitle}
@@ -169,14 +180,33 @@ export default async function RuleCardPage({
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-        <div className="min-w-0 space-y-6">
+      {keys.length > 0 && (
+        <div className="panel sticky top-[calc(var(--topbar-height)+0.5rem)] z-20 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 font-sans text-sm">
+          <p className="tabular text-ink-secondary" aria-live="polite">
+            {verifiedFieldCount} of {keys.length} fields checked
+          </p>
+          {editable && nextKey ? (
+            <a
+              href={`#field-${nextKey}`}
+              className="inline-flex min-h-11 items-center font-semibold text-stamp no-underline hover:underline md:min-h-8"
+            >
+              Next to review: {FIELD_LABELS[nextKey]}
+            </a>
+          ) : editable ? (
+            <span className="font-semibold text-ok">Nothing left to review</span>
+          ) : null}
+        </div>
+      )}
+
+      <ReviewPanes
+        fields={
+          <>
           <section
             aria-labelledby="type-heading"
-            className="overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]"
+            className="panel overflow-hidden"
           >
-            <div className="border-b border-line px-5 py-4 sm:px-6">
-              <h2 id="type-heading" className="font-sans text-base font-semibold text-ink">
+            <div className="border-b border-line px-5 py-3 sm:px-6">
+              <h2 id="type-heading" className="section-title">
                 Scheme type
               </h2>
             </div>
@@ -217,131 +247,179 @@ export default async function RuleCardPage({
             </div>
           </section>
 
-          {keys.length > 0 && (
-            <section
-              aria-labelledby="fields-heading"
-              className="overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4 sm:px-6">
-                <h2 id="fields-heading" className="font-sans text-base font-semibold text-ink">
-                  What the circular says
-                </h2>
-                <p className="tabular font-sans text-sm text-ink-muted">
-                  {verifiedFieldCount} of {keys.length} verified
-                </p>
-              </div>
+          <section aria-labelledby="fields-heading" className="space-y-6">
+            <h2 id="fields-heading" className="sr-only">
+              What the circular says
+            </h2>
+            {groups.map((group) => (
+              <section key={group.id} aria-labelledby={`group-${group.id}`} className="panel overflow-hidden">
+                <div className="border-b border-line px-5 py-3 sm:px-6">
+                  <h3 id={`group-${group.id}`} className="section-title">
+                    {group.title}
+                  </h3>
+                </div>
+                <ul className="divide-y divide-line">
+                  {group.keys.map((key: FieldKey) => {
+                    const field = draft.fields[key];
+                    const asked = questions.has(key);
+                    const label = reviewLabel(field);
+                    const pill = labelPill(label);
+                    const isNext = nextKey === key;
 
-              <ul className="divide-y divide-line">
-                {keys.map((key: FieldKey) => {
-                  const field = draft.fields[key];
-                  const status = field ? statusOf(field) : null;
-                  const pill = status ? fieldPillMeta(status.tone) : null;
-                  const asked = questions.has(key);
-
-                  return (
-                    <li key={key} id={`field-${key}`} className="px-5 py-4 sm:px-6">
-                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                        <h3 className="font-sans text-sm font-semibold text-ink-muted">{FIELD_LABELS[key]}</h3>
-                        {status && pill ? (
-                          <StatusPill tone={pill.tone} icon={pill.icon} label={status.text} />
-                        ) : asked ? (
-                          <StatusPill tone="check" icon="alert" label="Answer required" />
-                        ) : null}
-                      </div>
-
-                      {field ? (
-                        <p className="tabular mt-2 font-sans text-base font-semibold text-ink">
-                          {describeValue(key, field.value)}
-                        </p>
-                      ) : (
-                        <p className="mt-2 font-sans text-sm text-ink-muted">
-                          {asked ? "The circular does not say. Answer this before confirming." : "Not in the circular."}
-                        </p>
-                      )}
-
-                      {field?.quote && (
-                        <blockquote
-                          className={`mt-3 border-l-2 px-3.5 py-2.5 font-serif text-sm text-ink ${
-                            field.status === "unverified"
-                              ? "border-violation/50 bg-violation-tint/40"
-                              : "border-highlighter bg-surface-subtle/60"
-                          }`}
-                        >
-                          <span className={field.status === "unverified" ? "quote-unverified" : ""}>{field.quote}</span>
-                          <span className="tabular ml-1.5 font-sans text-sm text-ink-muted">
-                            · page {field.page}
-                          </span>
-                          {field.status !== "unverified" && textDocument && (
-                            <a
-                              href={`#quote-${key}`}
-                              className="ml-2 inline-flex items-center font-sans text-sm font-semibold text-stamp no-underline hover:underline"
-                            >
-                              Show in circular
-                            </a>
+                    return (
+                      <li key={key} id={`field-${key}`} className="scroll-mt-40 px-5 py-4 sm:px-6">
+                        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                          <h4 className="font-sans text-sm font-semibold text-ink-secondary">{FIELD_LABELS[key]}</h4>
+                          {field ? (
+                            <StatusPill tone={pill.tone} icon={pill.icon} label={label} />
+                          ) : asked ? (
+                            <StatusPill tone="check" icon="alert" label="Answer required" />
+                          ) : (
+                            <StatusPill tone="neutral" label="No source found" />
                           )}
-                        </blockquote>
-                      )}
-
-                      {editable && (
-                        <div className="mt-3.5 space-y-3">
-                          {field && (field.status === "transcribed" || field.status === "unverified") && (
-                            <ActionForm action={edit(editVersion)}>
-                              <input type="hidden" name="kind" value="tick" />
-                              <input type="hidden" name="key" value={key} />
-                              <Button type="submit" size="sm" variant="outline">
-                                {field.status === "transcribed" ? "I checked it, it is right" : "Keep this value"}
-                              </Button>
-                            </ActionForm>
-                          )}
-
-                          <details open={asked} className="group">
-                            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-sans text-sm font-semibold text-stamp select-none hover:underline [&::-webkit-details-marker]:hidden">
-                              <span>{field ? "Change" : "Enter"}</span>
-                              <ChevronDown
-                                aria-hidden
-                                className="size-4 transition-transform duration-[160ms] group-open:rotate-180"
-                              />
-                            </summary>
-
-                            <div className="mt-2 space-y-3 border-t border-line pt-3">
-                              <ActionForm action={edit(editVersion)} className="space-y-3">
-                                <input type="hidden" name="kind" value="set" />
-                                <input type="hidden" name="key" value={key} />
-                                <label htmlFor={`raw-${key}`} className="sr-only">
-                                  {FIELD_LABELS[key]}
-                                </label>
-                                <FieldControl fieldKey={key} value={field?.value} id={`raw-${key}`} />
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <Button type="submit" size="sm">
-                                    Save
-                                  </Button>
-                                </div>
-                              </ActionForm>
-
-                              {field && !asked && (
-                                <ActionForm action={edit(editVersion)}>
-                                  <input type="hidden" name="kind" value="clear" />
-                                  <input type="hidden" name="key" value={key} />
-                                  <Button type="submit" size="sm" variant="ghost">
-                                    Remove
-                                  </Button>
-                                </ActionForm>
-                              )}
-                            </div>
-                          </details>
                         </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+
+                        {field ? (
+                          <p className="tabular mt-2 font-sans text-base font-semibold text-ink">
+                            {describeValue(key, field.value)}
+                          </p>
+                        ) : (
+                          <p className="mt-2 font-sans text-sm text-ink-secondary">
+                            {asked ? "The circular does not say. Answer this before confirming." : "Not in the circular."}
+                          </p>
+                        )}
+
+                        {field?.quote && (
+                          <blockquote
+                            className={`mt-3 rounded-control px-3.5 py-2.5 font-serif text-sm text-ink ${
+                              field.status === "unverified" ? "bg-violation-tint" : "bg-surface-subtle"
+                            }`}
+                          >
+                            <span className={field.status === "unverified" ? "quote-unverified" : ""}>{field.quote}</span>
+                            <span className="tabular ml-1.5 font-sans text-sm text-ink-secondary">· page {field.page}</span>
+                            {field.status !== "unverified" && textDocument && (
+                              <a
+                                href={`#quote-${key}`}
+                                className="ml-2 inline-flex min-h-8 items-center font-sans text-sm font-semibold text-stamp no-underline hover:underline"
+                              >
+                                Show in circular
+                              </a>
+                            )}
+                          </blockquote>
+                        )}
+
+                        {editable && (
+                          <div className="mt-3 space-y-3">
+                            {field && (field.status === "transcribed" || field.status === "unverified") && (
+                              <ActionForm action={edit(editVersion)}>
+                                <input type="hidden" name="kind" value="tick" />
+                                <input type="hidden" name="key" value={key} />
+                                <Button type="submit" size="sm" variant="outline">
+                                  {field.status === "transcribed" ? "I checked it, it is right" : "Keep this value"}
+                                </Button>
+                              </ActionForm>
+                            )}
+
+                            <details open={asked || isNext} className="group">
+                              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-sans text-sm font-semibold text-stamp select-none hover:underline md:min-h-8 [&::-webkit-details-marker]:hidden">
+                                <span>{field ? "Change" : "Enter"}</span>
+                                <ChevronDown
+                                  aria-hidden
+                                  className="size-4 transition-transform duration-[160ms] group-open:rotate-180"
+                                />
+                              </summary>
+
+                              <div className="mt-2 space-y-3 border-t border-line pt-3">
+                                <ActionForm action={edit(editVersion)} className="space-y-3">
+                                  <input type="hidden" name="kind" value="set" />
+                                  <input type="hidden" name="key" value={key} />
+                                  <label htmlFor={`raw-${key}`} className="sr-only">
+                                    {FIELD_LABELS[key]}
+                                  </label>
+                                  <FieldControl fieldKey={key} value={field?.value} id={`raw-${key}`} />
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <Button type="submit" size="sm">
+                                      Save
+                                    </Button>
+                                  </div>
+                                </ActionForm>
+
+                                {field && !asked && (
+                                  <ActionForm action={edit(editVersion)}>
+                                    <input type="hidden" name="kind" value="clear" />
+                                    <input type="hidden" name="key" value={key} />
+                                    <Button type="submit" size="sm" variant="ghost">
+                                      Remove
+                                    </Button>
+                                  </ActionForm>
+                                )}
+                              </div>
+                            </details>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </section>
+          {others.length > 0 && (
+            <section aria-labelledby="compare-heading" className="panel overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3 sm:px-6">
+                <h2 id="compare-heading" className="section-title">
+                  Revisions
+                </h2>
+                <div className="flex flex-wrap gap-x-4 gap-y-1">
+                  {others.map((o) => (
+                    <a
+                      key={o.id}
+                      href={compareWith?.id === o.id ? `?` : `?compare=${o.id}`}
+                      className="inline-flex min-h-8 items-center font-sans text-sm font-semibold text-stamp no-underline hover:underline"
+                    >
+                      {compareWith?.id === o.id ? `Hide v${o.version}` : `Compare with v${o.version}`}
+                    </a>
+                  ))}
+                </div>
+              </div>
+              {compareWith ? (
+                changes.length === 0 ? (
+                  <p className="px-5 py-4 font-sans text-sm text-ink-secondary sm:px-6">
+                    No field differs between v{compareWith.version} and v{view.version}.
+                  </p>
+                ) : (
+                  <table className="ledger">
+                    <thead>
+                      <tr>
+                        <th scope="col">Field</th>
+                        <th scope="col">v{Math.min(compareWith.version, view.version)}</th>
+                        <th scope="col">v{Math.max(compareWith.version, view.version)}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {changes.map((c) => (
+                        <tr key={c.key}>
+                          <th scope="row" className="text-left font-semibold">
+                            {c.label}
+                          </th>
+                          <td className="text-ink-secondary">{c.before ?? "Not stated"}</td>
+                          <td className="font-semibold">{c.after ?? "Not stated"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )
+              ) : (
+                <p className="px-5 py-4 font-sans text-sm text-ink-secondary sm:px-6">
+                  This scheme has {others.length + 1} versions. Choose one to see which fields changed.
+                </p>
+              )}
             </section>
           )}
-
           {draft.type !== "unsupported" && (
             <section
               aria-labelledby="products-heading"
-              className="overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]"
+              className="panel overflow-hidden"
             >
               <div className="border-b border-line px-5 py-4 sm:px-6">
                 <h2 id="products-heading" className="font-sans text-base font-semibold text-ink">
@@ -439,93 +517,26 @@ export default async function RuleCardPage({
             </section>
           )}
 
-          <section
-            aria-labelledby="confirm-heading"
-            className="overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4 sm:px-6">
-              <h2 id="confirm-heading" className="font-sans text-base font-semibold text-ink">
-                Confirm
-              </h2>
-              {editable ? (
-                ready.canConfirm ? (
-                  <StatusPill tone="ok" icon="check" label="Ready to confirm" />
-                ) : (
-                  <StatusPill
-                    tone="check"
-                    icon="alert"
-                    label={`${totalBlockers} ${totalBlockers === 1 ? "item left" : "items left"}`}
-                  />
-                )
-              ) : (
-                <StatusPill tone={versionBadge.tone} icon={versionBadge.icon} label={versionBadge.label} />
-              )}
-            </div>
-
-            <div className="space-y-4 px-5 py-5 sm:px-6">
-              {editable ? (
-                <>
-                  {totalBlockers > 0 ? (
-                    <div className="rounded-control border border-check/25 bg-check-tint px-4 py-3.5 font-sans text-sm text-check">
-                      <p className="flex items-center gap-2 font-semibold">
-                        <AlertTriangle aria-hidden className="size-4 shrink-0" />
-                        <span>Before this can be confirmed:</span>
-                      </p>
-                      <ul className="mt-2 list-disc space-y-1 pl-5 text-ink">
-                        {[...ready.blockers, ...ready.mappingBlockers].map((b, i) => (
-                          <li key={i}>{describeBlocker(b)}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : (
-                    <div className="flex items-start gap-2.5 rounded-control border border-ok/25 bg-ok-tint px-4 py-3.5 font-sans text-sm text-ok">
-                      <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0" />
-                      <p className="text-ink">
-                        Every value is checked. Once confirmed, this version never changes. An edit later makes a new
-                        version, and invoices already checked keep the version they were checked against.
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    <ActionForm action={confirmRule.bind(null, id)}>
-                      <Button type="submit" disabled={!ready.canConfirm}>
-                        Confirm rule version
-                      </Button>
-                    </ActionForm>
-                    {draft.type === "unsupported" && (
-                      <ActionForm action={saveAsUnsupported.bind(null, id)}>
-                        <Button type="submit" variant="outline">
-                          Save as not supported yet
-                        </Button>
-                      </ActionForm>
-                    )}
-                  </div>
-                </>
-              ) : view.status === "confirmed" ? (
-                <div className="space-y-3">
-                  <p className="font-sans text-sm text-ink-muted">
-                    Confirmed rule versions are locked so past invoice checks and claims keep an exact audit trail.
-                    Starting an edit creates version {view.version + 1} as a new draft.
-                  </p>
-                  <form action={editAsNewVersion.bind(null, id)}>
-                    <Button type="submit" variant="outline">
-                      Edit as a new version
-                    </Button>
-                  </form>
-                </div>
-              ) : (
-                <p className="font-sans text-sm text-ink-muted">
-                  Invoices for this scheme are not checked until its type is supported.
-                </p>
-              )}
-            </div>
-          </section>
-        </div>
-
+          {editable && totalBlockers > 0 && (
+            <section aria-labelledby="blockers-heading" className="panel overflow-hidden">
+              <div className="border-b border-line px-5 py-3 sm:px-6">
+                <h2 id="blockers-heading" className="section-title">
+                  Before this can be confirmed
+                </h2>
+              </div>
+              <ul className="list-disc space-y-1 px-5 py-4 pl-9 font-sans text-sm text-ink sm:px-6 sm:pl-10">
+                {[...ready.blockers, ...ready.mappingBlockers].map((b, i) => (
+                  <li key={i}>{describeBlocker(b)}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+          </>
+        }
+        circular={
         <aside
           aria-label="The circular"
-          className="min-w-0 overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)] lg:sticky lg:top-6 lg:self-start"
+          className="panel min-w-0 overflow-hidden"
         >
           <div className="border-b border-line bg-surface-subtle/50 px-5 py-4 sm:px-6">
             <div className="flex items-center justify-between gap-3">
@@ -545,6 +556,9 @@ export default async function RuleCardPage({
                 </a>
               )}
             </div>
+            {view.circular && !original && (
+              <p className="mt-2 text-sm text-ink-secondary">No original is available here. Keep your own copy for verification.</p>
+            )}
             {view.circular && (
               <p title={view.circular.fileName} className="mt-1 truncate font-sans text-sm text-ink-muted">
                 {view.circular.fileName}
@@ -552,16 +566,64 @@ export default async function RuleCardPage({
             )}
           </div>
 
-          <div className="px-5 py-5 sm:px-6 lg:max-h-[calc(100vh-9.5rem)] lg:overflow-y-auto">
+          <div className="px-5 py-5 sm:px-6 lg:max-h-[calc(100vh-var(--topbar-height)-15rem)] lg:overflow-y-auto">
             {textDocument ? (
               <CircularText document={textDocument} draft={draft} />
             ) : (
               <p className="font-sans text-sm text-ink-muted">
-                This circular has no text to show. Open the original and enter the details by hand.
+                This circular has no text to show. Check your original file and enter the details by hand.
               </p>
             )}
           </div>
         </aside>
+        }
+      />
+
+      <div
+        className={`panel flex flex-col gap-3 bg-sheet px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${
+          // Only the bar with the Confirm button follows the page; a read-only note must not cover the circular.
+          editable ? "sticky bottom-3 z-20 shadow-[var(--shadow-sheet)]" : ""
+        }`}
+      >
+        {editable ? (
+          <>
+            <p className="font-sans text-sm text-ink-secondary" aria-live="polite">
+              {ready.canConfirm
+                ? "Every value is checked. Once confirmed, this version never changes."
+                : `${totalBlockers} ${totalBlockers === 1 ? "item" : "items"} left before this can be confirmed.`}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {draft.type === "unsupported" && (
+                <ActionForm action={saveAsUnsupported.bind(null, id)}>
+                  <Button type="submit" variant="outline">
+                    Save as not supported yet
+                  </Button>
+                </ActionForm>
+              )}
+              <ActionForm action={confirmRule.bind(null, id)}>
+                <Button type="submit" disabled={!ready.canConfirm}>
+                  Confirm rule version
+                </Button>
+              </ActionForm>
+            </div>
+          </>
+        ) : view.status === "confirmed" ? (
+          <>
+            <p className="font-sans text-sm text-ink-secondary">
+              Confirmed versions never change, so earlier checks and claims keep their audit trail. An edit starts
+              version {view.version + 1}.
+            </p>
+            <form action={editAsNewVersion.bind(null, id)}>
+              <Button type="submit" variant="outline">
+                Edit as a new version
+              </Button>
+            </form>
+          </>
+        ) : (
+          <p className="font-sans text-sm text-ink-secondary">
+            Invoices for this scheme are not checked until its type is supported.
+          </p>
+        )}
       </div>
     </main>
   );

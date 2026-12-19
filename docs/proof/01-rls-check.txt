@@ -1,6 +1,3 @@
-$ tsx --conditions=react-server scripts/rls-check.ts
-users: rls-check-a-1796995083649@example.com, rls-check-b-1796995084111@example.com, rls-check-o-1796995084502@example.com
-
 PASS  service role creates two tenants
 PASS  service role adds A to tenant A and B to tenant B
 PASS  A cannot create a tenant
@@ -143,12 +140,10 @@ PASS  A cannot call consume_ai_run
 PASS  runs 1 to 10 for A are allowed
 PASS  run 11 for A is refused as user_limit
 PASS  15 parallel runs for B: exactly 10 allowed
-PASS  with 20 runs already counted and a global cap of 25, 12 parallel runs allow exactly 5 (got 5)
+PASS  with 5 runs remaining globally, 12 parallel runs allow exactly 5 (got 5)
 PASS  the global counter stopped at the cap
 PASS  a refused run is not counted against the user
 PASS  service role deletes tenant A
 PASS  every table is empty for tenant A after it is deleted
-
-deleted the test users and tenants
-
+PASS  only test usage removed from the daily counter
 ALL CHECKS PASSED

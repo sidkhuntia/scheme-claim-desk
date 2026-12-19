@@ -14,7 +14,8 @@ export type SessionUser = {
 
 export const SIGN_IN_PATH = "/sign-in";
 
-export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+// Not cached: for a server action that sets the session cookie and then needs the user it made.
+export async function readSessionUser(): Promise<SessionUser | null> {
   const { url, publishableKey } = backendEnv();
   const auth = createServerAuth({
     baseUrl: `${url}/auth`,
@@ -30,7 +31,9 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     name: session.user.name,
     accessToken: session.access_token,
   };
-});
+}
+
+export const getSessionUser = cache(readSessionUser);
 
 export async function requireUser(): Promise<SessionUser> {
   const user = await getSessionUser();

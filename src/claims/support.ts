@@ -1,7 +1,10 @@
 import ExcelJS from "exceljs";
+import { toCsv } from "@/lib/csv";
 import { formatDate } from "@/lib/format";
 
 export type SupportLine = {
+  // The stored invoice line, for linking a claim line to its evidence. Not part of the exports.
+  invoiceLineId?: string;
   retailer: string;
   voucherNo: string;
   date: string;
@@ -36,8 +39,6 @@ export function retailerTotals(lines: readonly SupportLine[]): RetailerTotal[] {
 
 export const rupees = (paise: number) => (paise / 100).toFixed(2);
 
-const cell = (value: string) => (/[",\n\r]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
-
 const HEAD = ["Retailer", "Invoice", "Date", "Item", "Qty", "Invoice value (Rs)", "Discount given (Rs)", "Claim amount (Rs)", "Scheme clause", "Clause page"];
 
 export function supportCsv(lines: readonly SupportLine[]): string {
@@ -46,16 +47,16 @@ export function supportCsv(lines: readonly SupportLine[]): string {
     l.voucherNo,
     l.date,
     l.item,
-    String(l.quantity),
+    l.quantity,
     rupees(l.grossPaise),
     rupees(l.discountGivenPaise),
     rupees(l.amountPaise),
     l.clauseQuote ?? "",
-    l.clausePage === null ? "" : String(l.clausePage),
+    l.clausePage,
   ]);
   const total = lines.reduce((n, l) => n + l.amountPaise, 0);
   rows.push(["Total", "", "", "", "", "", "", rupees(total), "", ""]);
-  return `${[HEAD, ...rows].map((r) => r.map(cell).join(",")).join("\r\n")}\r\n`;
+  return toCsv([HEAD, ...rows]);
 }
 
 export type SupportMeta = { distributor: string; brand: string; scheme: string; month: string };

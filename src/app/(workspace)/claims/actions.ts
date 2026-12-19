@@ -1,13 +1,26 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { buildDraftClaims, loadClaim, markDisputed, markFiled, recordPayment, type BuildSummary } from "@/claims/store";
+import { buildDraftClaims, loadClaim, markDisputed, markFiled, previewDraftClaims, recordPayment, type BuildSummary, type ClaimPreview } from "@/claims/store";
 import { userClient } from "@/lib/db";
 import { rupeesToPaise } from "@/lib/rupees";
 import { requireTenant } from "@/lib/tenancy";
+import { evaluationFreshness, staleSentence } from "@/workspace/freshness";
+import { loadWorkspaceState } from "@/workspace/facts";
 
 export type BuildState = { error?: string; built?: BuildSummary } | null;
+export type PreviewState = { error?: string; preview?: ClaimPreview; stale?: string | null } | null;
 export type ClaimState = { error?: string } | null;
+
+// What building would make, plus a warning when the check it rests on is out of date. Nothing is written.
+export async function previewClaimsAction(): Promise<PreviewState> {
+  await requireTenant();
+  const db = await userClient();
+  const res = await previewDraftClaims(db);
+  if (!res.ok) return { error: res.message };
+  const state = await loadWorkspaceState(db);
+  return { preview: res.preview, stale: staleSentence(evaluationFreshness(state.freshnessFacts)) };
+}
 
 export async function buildClaimsAction(): Promise<BuildState> {
   const { tenant } = await requireTenant();

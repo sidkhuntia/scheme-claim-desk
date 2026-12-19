@@ -3,3 +3,9 @@ allowBuilds:
   esbuild: true
   ai: false
   skills: false
+
+# exceljs 4.4.0 is unmaintained and pins vulnerable transitive packages; force the patched ones.
+overrides:
+  unzipper: 0.12.5
+  uuid: 11.1.1
+  glob: 14.0.6

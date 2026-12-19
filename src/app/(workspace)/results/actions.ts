@@ -12,5 +12,7 @@ export async function runCheck(): Promise<RunState> {
   const res = await runEvaluation(await userClient(), tenant.id);
   if (!res.ok) return { error: res.message };
   revalidatePath("/results");
+  revalidatePath("/dashboard");
+  revalidatePath("/claims");
   return { done: { lines: res.run.lines, rules: res.run.rules } };
 }

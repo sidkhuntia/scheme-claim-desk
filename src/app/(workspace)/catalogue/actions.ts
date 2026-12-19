@@ -5,7 +5,8 @@ import { parseItemMaster, type RowError } from "@/catalogue/parse";
 import { userClient } from "@/lib/db";
 import { requireTenant } from "@/lib/tenancy";
 
-export type ImportState = { imported?: number; errors?: RowError[]; message?: string } | null;
+export type ItemPreview = { itemCount: number; brandCount: number; brands: string[]; sample: { code: string; name: string; brand: string; mrpPaise: number }[] };
+export type ImportState = { imported?: number; errors?: RowError[]; message?: string; preview?: ItemPreview } | null;
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const BATCH = 200;
@@ -18,6 +19,20 @@ export async function importItemMaster(_prev: ImportState, formData: FormData): 
 
   const { items, errors } = parseItemMaster(await file.text());
   if (items.length === 0) return { errors, message: "No items could be read from that file." };
+
+  // Checking reads the file and reports what an import would do. It writes nothing.
+  if (formData.get("intent") === "check") {
+    const brands = [...new Set(items.map((i) => i.brand))];
+    return {
+      errors,
+      preview: {
+        itemCount: items.length,
+        brandCount: brands.length,
+        brands: brands.slice(0, 8),
+        sample: items.slice(0, 5).map((i) => ({ code: i.code, name: i.name, brand: i.brand, mrpPaise: i.mrpPaise })),
+      },
+    };
+  }
 
   const db = await userClient();
   const brandNames = [...new Set(items.map((i) => i.brand))];

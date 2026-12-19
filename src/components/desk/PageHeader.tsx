@@ -17,27 +17,25 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, description, backLink, status, actions, className }: PageHeaderProps) {
   return (
-    <header className={cn("border-b border-line pb-5", className)}>
+    <header className={cn("space-y-2", className)}>
       {backLink && (
-        <div className="mb-2">
-          <Link
-            href={backLink.href}
-            className="inline-flex min-h-11 items-center gap-1.5 font-sans text-sm font-medium text-ink-muted no-underline hover:text-stamp"
-          >
-            <ArrowLeft aria-hidden className="size-4 shrink-0" />
-            <span>{backLink.label}</span>
-          </Link>
-        </div>
+        <Link
+          href={backLink.href}
+          className="inline-flex min-h-8 items-center gap-1.5 font-sans text-sm font-medium text-ink-secondary no-underline hover:text-stamp"
+        >
+          <ArrowLeft aria-hidden className="size-4 shrink-0" />
+          <span>{backLink.label}</span>
+        </Link>
       )}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0 space-y-1.5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h1 className="heading text-ink">{title}</h1>
             {status}
           </div>
-          {description && <p className="max-w-2xl font-sans text-base text-ink-muted">{description}</p>}
+          {description && <p className="max-w-3xl font-sans text-sm text-ink-secondary">{description}</p>}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div>}
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </header>
   );

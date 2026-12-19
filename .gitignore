@@ -24,3 +24,6 @@ amplify.local.json
 .claude/
 
 /amplify.local.json
+!.env.example
+/.junie/
+/prompt.md

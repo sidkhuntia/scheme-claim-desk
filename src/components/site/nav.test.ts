@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isNavItemActive, NAV_GROUPS } from "./nav";
+import { breadcrumbs, isNavItemActive, NAV_GROUPS } from "./nav";
 
 describe("isNavItemActive", () => {
   it("matches exact routes", () => {
@@ -22,22 +22,36 @@ describe("isNavItemActive", () => {
 });
 
 describe("NAV_GROUPS", () => {
-  it("covers all seven workspace routes across four workflow groups", () => {
-    expect(NAV_GROUPS.map((g) => g.label)).toEqual([
-      "Overview",
-      "Daily desk",
-      "Month-end claims",
-      "Setup & records",
+  it("uses the specified groups, labels and unchanged URLs", () => {
+    expect(NAV_GROUPS.map((g) => g.label)).toEqual(["Workspace", "Data"]);
+    expect(NAV_GROUPS.flatMap((g) => g.items.map((i) => [i.label, i.href]))).toEqual([
+      ["Overview", "/dashboard"],
+      ["Daily check", "/daily"],
+      ["Invoice review", "/results"],
+      ["Claims", "/claims"],
+      ["Schemes", "/schemes"],
+      ["Sales register", "/invoices"],
+      ["Item catalogue", "/catalogue"],
     ]);
-    const hrefs = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href));
-    expect(hrefs).toEqual([
-      "/dashboard",
-      "/daily",
-      "/results",
-      "/claims",
-      "/schemes",
-      "/invoices",
-      "/catalogue",
+  });
+});
+
+describe("breadcrumbs", () => {
+  it("shows only the section on a top level page", () => {
+    expect(breadcrumbs("/results")).toEqual([{ label: "Invoice review" }]);
+  });
+  it("links back from a claim and its printable summary", () => {
+    expect(breadcrumbs("/claims/abc")).toEqual([{ label: "Claims", href: "/claims" }, { label: "Claim" }]);
+    expect(breadcrumbs("/claims/abc/summary")).toEqual([
+      { label: "Claims", href: "/claims" },
+      { label: "Claim", href: "/claims/abc" },
+      { label: "Summary" },
     ]);
+  });
+  it("names a scheme review", () => {
+    expect(breadcrumbs("/schemes/xyz")).toEqual([{ label: "Schemes", href: "/schemes" }, { label: "Review scheme" }]);
+  });
+  it("is empty outside the workspace", () => {
+    expect(breadcrumbs("/sign-in")).toEqual([]);
   });
 });

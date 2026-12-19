@@ -2,6 +2,7 @@ import "server-only";
 import type { userClient } from "@/lib/db";
 import type { ExtractedDocument } from "@/lib/clause/types";
 import { toRule, type Draft } from "./draft";
+import { benefitSummary } from "./review";
 import type { CatalogueItem, MappingSet } from "./mapping";
 import { readiness, type IntakeState } from "./state";
 
@@ -110,6 +111,11 @@ export type VersionListItem = {
   brandName: string;
   validFrom: string | null;
   validTo: string | null;
+  claimDeadline: string | null;
+  benefit: string | null;
+  // How many versions this scheme has, this one included.
+  revisions: number;
+  schemeId: string;
 };
 
 export async function listVersions(db: Db): Promise<VersionListItem[]> {
@@ -121,7 +127,11 @@ export async function listVersions(db: Db): Promise<VersionListItem[]> {
   const schemeById = new Map(rows<{ id: string; scheme_code: string; brand_id: string }>(schemes.data).map((s) => [s.id, s]));
   const brandName = new Map(rows<Brand>(brands.data).map((b) => [b.id, b.name]));
 
-  return rows<VersionRow & { rule: { validFrom?: { value: string }; validTo?: { value: string } } | null }>(versions.data).flatMap((v) => {
+  const all = rows<VersionRow & { rule: { validFrom?: { value: string }; validTo?: { value: string }; claimDeadline?: { value: string } } | null }>(versions.data);
+  const revisions = new Map<string, number>();
+  for (const v of all) revisions.set(v.scheme_id, (revisions.get(v.scheme_id) ?? 0) + 1);
+
+  return all.flatMap((v) => {
     const scheme = schemeById.get(v.scheme_id);
     if (!scheme) return [];
     const fields = v.draft?.fields ?? {};
@@ -130,10 +140,14 @@ export async function listVersions(db: Db): Promise<VersionListItem[]> {
         id: v.id,
         version: v.version,
         status: v.status,
+        schemeId: v.scheme_id,
         schemeCode: scheme.scheme_code,
         brandName: brandName.get(scheme.brand_id) ?? "",
         validFrom: (v.rule?.validFrom?.value ?? (fields.validFrom?.value as string | undefined)) ?? null,
         validTo: (v.rule?.validTo?.value ?? (fields.validTo?.value as string | undefined)) ?? null,
+        claimDeadline: (v.rule?.claimDeadline?.value ?? (fields.claimDeadline?.value as string | undefined)) ?? null,
+        benefit: v.draft ? benefitSummary(v.draft) : null,
+        revisions: revisions.get(v.scheme_id) ?? 1,
       },
     ];
   });
@@ -322,4 +336,18 @@ export async function startNextVersion(db: Db, view: VersionView, tenantId: stri
     })
     .select("id");
   return rows<{ id: string }>(made.data)[0]?.id ?? null;
+}
+
+export type SchemeVersionSummary = { id: string; version: number; status: VersionView["status"]; draft: Draft };
+
+// Every version of one scheme, newest first, for comparing a revision with the one before it.
+export async function listSchemeVersions(db: Db, schemeId: string): Promise<SchemeVersionSummary[]> {
+  const { data } = await db
+    .from("scheme_rule_version")
+    .select("id, version, status, draft")
+    .eq("scheme_id", schemeId)
+    .order("version", { ascending: false });
+  return rows<{ id: string; version: number; status: VersionView["status"]; draft: Draft | null }>(data).flatMap((r) =>
+    r.draft ? [{ id: r.id, version: r.version, status: r.status, draft: r.draft }] : [],
+  );
 }

@@ -4,19 +4,22 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Search, X } from "lucide-react";
 import type { DeadlineState } from "@/claims/deadline";
-import { CLAIM_STATUSES, STATUS_TEXT, type ClaimStatus } from "@/claims/types";
+import { CLAIM_STATUSES, monthLabel, STATUS_TEXT, type ClaimStatus } from "@/claims/types";
 import { StatusPill, type StatusIcon, type StatusTone } from "@/components/desk/StatusPill";
 import { controlClass } from "@/components/field-styles";
 import { Button } from "@/components/ui/button";
 import { formatInr } from "@/lib/format";
 
-type FilterKey = "all" | ClaimStatus;
+export type ClaimFilter = "all" | "awaiting" | ClaimStatus;
+type FilterKey = ClaimFilter;
 
 export interface ClaimListRow {
   id: string;
   schemeCode: string;
   brandName: string;
   monthText: string;
+  period: string;
+  awaiting: boolean;
   totalPaise: number;
   settledPaise: number;
   status: ClaimStatus;
@@ -27,10 +30,12 @@ export interface ClaimListRow {
 
 export interface ClaimsTableProps {
   claims: readonly ClaimListRow[];
+  initialFilter?: ClaimFilter;
 }
 
 const FILTER_OPTIONS: readonly { key: FilterKey; label: string }[] = [
   { key: "all", label: "All" },
+  { key: "awaiting", label: "Awaiting payment" },
   ...CLAIM_STATUSES.map((status) => ({ key: status, label: STATUS_TEXT[status] })),
 ];
 
@@ -61,7 +66,7 @@ function deadlineUrgencyClass(kind: DeadlineState["kind"]): string {
       return "font-semibold text-check";
     case "ok":
     case "none":
-      return "text-ink-muted";
+      return "text-ink-secondary";
     default: {
       const _exhaustive: never = kind;
       return _exhaustive;
@@ -69,13 +74,18 @@ function deadlineUrgencyClass(kind: DeadlineState["kind"]): string {
   }
 }
 
-export function ClaimsTable({ claims }: ClaimsTableProps) {
+export function ClaimsTable({ claims, initialFilter = "all" }: ClaimsTableProps) {
   const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<FilterKey>("all");
+  const [statusFilter, setStatusFilter] = useState<FilterKey>(initialFilter);
+  const [brand, setBrand] = useState("");
+  const [period, setPeriod] = useState("");
+  const brands = [...new Set(claims.map((c) => c.brandName).filter(Boolean))].sort();
+  const periods = [...new Set(claims.map((c) => c.period))].sort().reverse();
 
   const trimmed = query.trim().toLowerCase();
   const counts: Record<FilterKey, number> = {
     all: claims.length,
+    awaiting: claims.filter((c) => c.awaiting).length,
     draft: 0,
     filed: 0,
     part_settled: 0,
@@ -87,7 +97,9 @@ export function ClaimsTable({ claims }: ClaimsTableProps) {
   }
 
   const filtered = claims.filter((c) => {
-    if (statusFilter !== "all" && c.status !== statusFilter) return false;
+    if (statusFilter === "awaiting" ? !c.awaiting : statusFilter !== "all" && c.status !== statusFilter) return false;
+    if (brand && c.brandName !== brand) return false;
+    if (period && c.period !== period) return false;
     if (!trimmed) return true;
     return (
       c.schemeCode.toLowerCase().includes(trimmed) ||
@@ -97,16 +109,13 @@ export function ClaimsTable({ claims }: ClaimsTableProps) {
   });
 
   const filteredTotalPaise = filtered.reduce((sum, c) => sum + c.totalPaise, 0);
-  const hasFilters = trimmed.length > 0 || statusFilter !== "all";
+  const hasFilters = trimmed.length > 0 || statusFilter !== "all" || brand !== "" || period !== "";
 
   return (
-    <section
-      aria-labelledby="claims-list-heading"
-      className="overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]"
-    >
+    <section aria-labelledby="claims-list-heading" className="panel overflow-hidden">
       <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="min-w-0">
-          <h2 id="claims-list-heading" className="font-sans text-base font-semibold text-ink">
+          <h2 id="claims-list-heading" className="section-title">
             Claims ledger
           </h2>
           <p className="tabular font-sans text-sm text-ink-muted">
@@ -116,7 +125,24 @@ export function ClaimsTable({ claims }: ClaimsTableProps) {
           </p>
         </div>
 
-        <div className="relative w-full sm:w-72">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <select value={brand} onChange={(e) => setBrand(e.target.value)} aria-label="Filter by brand" className={`${controlClass} sm:w-40`}>
+            <option value="">All brands</option>
+            {brands.map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            ))}
+          </select>
+          <select value={period} onChange={(e) => setPeriod(e.target.value)} aria-label="Filter by month" className={`${controlClass} sm:w-40`}>
+            <option value="">All months</option>
+            {periods.map((p) => (
+              <option key={p} value={p}>
+                {monthLabel(p, 1)}
+              </option>
+            ))}
+          </select>
+        <div className="relative w-full sm:w-64">
           <Search
             aria-hidden
             className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-muted"
@@ -140,6 +166,7 @@ export function ClaimsTable({ claims }: ClaimsTableProps) {
             </button>
           )}
         </div>
+        </div>
       </div>
 
       <div
@@ -159,8 +186,8 @@ export function ClaimsTable({ claims }: ClaimsTableProps) {
                 onClick={() => setStatusFilter(opt.key)}
                 className={`flex min-h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3.5 font-sans text-sm whitespace-nowrap transition-[color,border-color,background-color] duration-[160ms] ${
                   active
-                    ? "border-stamp bg-stamp-tint/50 font-semibold text-stamp"
-                    : "border-transparent text-ink-muted hover:bg-surface-subtle/60 hover:text-ink"
+                    ? "border-stamp font-semibold text-stamp"
+                    : "border-transparent text-ink-secondary hover:bg-surface-subtle hover:text-ink"
                 }`}
               >
                 <span>{opt.label}</span>
@@ -197,6 +224,8 @@ export function ClaimsTable({ claims }: ClaimsTableProps) {
               onClick={() => {
                 setQuery("");
                 setStatusFilter("all");
+                setBrand("");
+                setPeriod("");
               }}
             >
               Reset filters
@@ -206,59 +235,43 @@ export function ClaimsTable({ claims }: ClaimsTableProps) {
       ) : (
         <>
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full font-sans text-sm">
+            <table className="ledger">
               <thead>
-                <tr className="border-b border-line bg-surface-subtle text-left text-ink-muted">
-                  <th scope="col" className="py-3 pr-4 pl-6 font-semibold">
-                    Scheme
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Month
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-right font-semibold">
+                <tr>
+                  <th scope="col">Scheme</th>
+                  <th scope="col">Month</th>
+                  <th scope="col" className="num">
                     Claim
                   </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Status
-                  </th>
-                  <th scope="col" className="py-3 pr-6 pl-4 font-semibold">
-                    Deadline
-                  </th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Deadline</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody>
                 {filtered.map((c) => {
                   const badge = claimStatusMeta(c.status);
                   return (
-                    <tr key={c.id} className="transition-[background-color] duration-[160ms] hover:bg-surface-subtle/40">
-                      <td className="py-3.5 pr-4 pl-6">
+                    <tr key={c.id}>
+                      <td>
                         <Link href={`/claims/${c.id}`} className="font-semibold text-stamp no-underline hover:underline">
                           {c.schemeCode}
                         </Link>
-                        {c.brandName && <p className="mt-0.5 text-sm text-ink-muted">{c.brandName}</p>}
+                        {c.brandName && <p className="meta">{c.brandName}</p>}
                       </td>
-                      <td className="tabular px-4 py-3.5 text-ink">{c.monthText}</td>
-                      <td className="tabular px-4 py-3.5 text-right font-semibold text-ink">
-                        {formatInr(c.totalPaise)}
+                      <td className="tabular whitespace-nowrap">{c.monthText}</td>
+                      <td className="num font-semibold">{formatInr(c.totalPaise, true)}</td>
+                      <td>
+                        <StatusPill tone={badge.tone} icon={badge.icon} label={STATUS_TEXT[c.status]} />
+                        {c.settledPaise > 0 && <p className="meta tabular mt-1">Paid {formatInr(c.settledPaise)}</p>}
                       </td>
-                      <td className="px-4 py-3.5">
-                        <div className="space-y-1">
-                          <StatusPill tone={badge.tone} icon={badge.icon} label={STATUS_TEXT[c.status]} />
-                          {c.settledPaise > 0 && (
-                            <p className="tabular text-sm text-ink-muted">Paid {formatInr(c.settledPaise)}</p>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-3.5 pr-6 pl-4">
+                      <td>
                         {c.deadlineTextDate ? (
-                          <div className="space-y-0.5">
-                            <p className="tabular text-ink-muted">By {c.deadlineTextDate}</p>
-                            {c.deadlineNote && (
-                              <p className={deadlineUrgencyClass(c.deadlineKind)}>{c.deadlineNote}</p>
-                            )}
-                          </div>
+                          <>
+                            <p className="tabular text-ink-secondary">By {c.deadlineTextDate}</p>
+                            {c.deadlineNote && <p className={deadlineUrgencyClass(c.deadlineKind)}>{c.deadlineNote}</p>}
+                          </>
                         ) : (
-                          <span className="text-ink-muted">No deadline</span>
+                          <span className="text-ink-secondary">No deadline</span>
                         )}
                       </td>
                     </tr>

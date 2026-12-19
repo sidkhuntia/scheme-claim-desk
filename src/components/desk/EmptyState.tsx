@@ -11,19 +11,14 @@ export interface EmptyStateProps {
 
 export function EmptyState({ title, description, icon, action, className }: EmptyStateProps) {
   return (
-    <div
-      className={cn(
-        "rounded-sheet border border-line bg-sheet px-6 py-10 text-center shadow-[var(--shadow-sheet)] sm:px-8",
-        className,
-      )}
-    >
+    <div className={cn("panel px-6 py-10 text-center sm:px-8", className)}>
       {icon && (
-        <div className="mx-auto mb-3.5 flex size-11 items-center justify-center rounded-control bg-surface-subtle text-ink-muted">
+        <div className="mx-auto mb-3 flex size-10 items-center justify-center rounded-control bg-surface-subtle text-ink-secondary">
           {icon}
         </div>
       )}
-      <h2 className="font-sans text-base font-semibold text-ink">{title}</h2>
-      <p className="mx-auto mt-1.5 max-w-md font-sans text-sm text-ink-muted">{description}</p>
+      <h2 className="section-title text-ink">{title}</h2>
+      <p className="mx-auto mt-1 max-w-md font-sans text-sm text-ink-secondary">{description}</p>
       {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>
   );

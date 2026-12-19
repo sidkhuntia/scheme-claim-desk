@@ -1,0 +1,21 @@
+model: deepseek/deepseek-v4.1-flash-1017
+sun-dec-slab    type=slab_monthly_value {"verified":9} 2538in/699out 3.8s
+                schemeCode:ok validFrom:ok validTo:ok claimDeadline:ok combinable:ok valueBasis:ok
+kir-dw-q4       type=flat_percent {"transcribed":5} 3286in/551out 2.6s
+                schemeCode:ok validFrom:ok validTo:ok claimDeadline:manual valueBasis:manual
+nir-ghee-b10g1  type=free_goods {"verified":7} 2425in/631out 2.6s
+                schemeCode:ok validFrom:ok validTo:ok claimDeadline:ok
+sun-oct-12      type=flat_percent {"verified":6} 2376in/672out 3.0s
+                schemeCode:ok validFrom:ok validTo:ok valueBasis:ok
+sun-nov-14      type=flat_percent {"verified":7} 2424in/687out 3.3s
+                schemeCode:ok validFrom:ok validTo:ok claimDeadline:ok valueBasis:ok
+kir-det-slab    type=slab_monthly_value {"verified":7} 2433in/806out 3.5s
+                schemeCode:ok validFrom:ok validTo:ok claimDeadline:ok valueBasis:ok
+nir-display     type=unsupported {} 2396in/322out 2.6s
+
+tokens: 17878 in, 4368 out
+
+column mapping with deepseek/deepseek-v4.1-flash-1017
+renamed         all fields right (1.3s)
+shuffled+title  all fields right (2.2s)
+abbreviated     all fields right (1.5s)

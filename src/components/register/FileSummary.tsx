@@ -189,9 +189,9 @@ export function FilePreview({ summary }: { summary: Summary }) {
                 <td className="px-3 py-2.5 text-ink">{p.retailer}</td>
                 <td className="px-3 py-2.5 text-ink">{p.item}</td>
                 <td className="tabular px-3 py-2.5 text-right text-ink">{p.quantity.toLocaleString("en-IN")}</td>
-                <td className="tabular px-3 py-2.5 text-right text-ink">{formatInr(p.ratePaise)}</td>
+                <td className="tabular px-3 py-2.5 text-right text-ink">{formatInr(p.ratePaise, true)}</td>
                 <td className="tabular py-2.5 pr-3.5 pl-3 text-right font-semibold text-ink">
-                  {formatInr(p.discountPaise)}
+                  {formatInr(p.discountPaise, true)}
                 </td>
               </tr>
             ))}

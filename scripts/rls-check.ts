@@ -57,8 +57,8 @@ async function main() {
   const b = await signUp("b", password);
   const outsider = await signUp("o", password);
   const admin = adminClient();
-  // Counters left by other local runs would shift the quota checks.
-  await admin.from("ai_quota").delete().neq("scope", "");
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+  const scopes = [a, b, outsider].map((user) => `user:${user.id}`);
   const authAdmin = createServerAdmin({ baseUrl: `${url}/auth` });
   const tenantA = id();
   const tenantB = id();
@@ -256,8 +256,11 @@ async function main() {
       await a.client.rpc("consume_ai_run", { p_user: a.id, p_user_limit: 1000, p_global_limit: 1000 }),
     );
 
+    const initial = await admin.from("ai_quota").select("runs").eq("scope", "global").eq("day", day);
+    if (initial.error) throw new Error(initial.error.message);
+    const baseline = (initial.data as { runs: number }[])[0]?.runs ?? 0;
     process.env.AI_USER_DAILY_LIMIT = "10";
-    process.env.AI_GLOBAL_DAILY_LIMIT = "1000";
+    process.env.AI_GLOBAL_DAILY_LIMIT = String(baseline + 1000);
     const first = [];
     for (let i = 0; i < 11; i++) first.push(await consumeAiRun(a.id));
     report(first.slice(0, 10).every((r) => r.ok), "runs 1 to 10 for A are allowed");
@@ -267,16 +270,16 @@ async function main() {
     report(burst.filter((r) => r.ok).length === 10, "15 parallel runs for B: exactly 10 allowed");
 
     process.env.AI_USER_DAILY_LIMIT = "1000";
-    process.env.AI_GLOBAL_DAILY_LIMIT = "25";
+    process.env.AI_GLOBAL_DAILY_LIMIT = String(baseline + 25);
     const globalBurst = await Promise.all(Array.from({ length: 12 }, () => consumeAiRun(outsider.id)));
     const allowed = globalBurst.filter((r) => r.ok).length;
     report(
       allowed === 5 && globalBurst.filter((r) => !r.ok && r.reason === "global_limit").length === 7,
-      `with 20 runs already counted and a global cap of 25, 12 parallel runs allow exactly 5 (got ${allowed})`,
+      `with 5 runs remaining globally, 12 parallel runs allow exactly 5 (got ${allowed})`,
     );
-    const quota = await admin.from("ai_quota").select("scope, runs");
+    const quota = await admin.from("ai_quota").select("scope, runs").eq("day", day);
     const rowsOf = (quota.data ?? []) as { scope: string; runs: number }[];
-    report(rowsOf.find((r) => r.scope === "global")?.runs === 25, "the global counter stopped at the cap");
+    report(rowsOf.find((r) => r.scope === "global")?.runs === baseline + 25, "the global counter stopped at the cap");
     report(rowsOf.find((r) => r.scope === `user:${outsider.id}`)?.runs === 5, "a refused run is not counted against the user");
 
     // removing a tenant removes everything under it, confirmed rules included
@@ -287,7 +290,20 @@ async function main() {
     report(left.every((r) => rowCount(r) === 0), "every table is empty for tenant A after it is deleted");
   } finally {
     await admin.from("tenant").delete().in("id", [tenantA, tenantB]);
-    await admin.from("ai_quota").delete().neq("scope", "");
+    // Subtract only these test accounts' usage. Compare before updating so a
+    // concurrent caller's increment is never overwritten.
+    const usage = await admin.from("ai_quota").select("runs").in("scope", scopes).eq("day", day);
+    const consumed = ((usage.data ?? []) as { runs: number }[]).reduce((n, r) => n + r.runs, 0);
+    if (consumed) {
+      const global = await admin.from("ai_quota").select("runs").eq("scope", "global").eq("day", day);
+      const before = (global.data as { runs: number }[] | null)?.[0]?.runs;
+      if (before !== undefined && before >= consumed) {
+        const updated = await admin.from("ai_quota").update({ runs: before - consumed })
+          .eq("scope", "global").eq("day", day).eq("runs", before).select("scope");
+        report(rowCount(updated) === 1, "only test usage removed from the daily counter");
+      }
+    }
+    await admin.from("ai_quota").delete().in("scope", scopes);
     for (const user of [a, b, outsider]) {
       const { error } = await authAdmin.deleteUser({ userId: user.id });
       if (error) {

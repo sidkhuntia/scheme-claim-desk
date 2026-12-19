@@ -3,10 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, ChevronDown, Download, FileSpreadsheet, FileText, Printer } from "lucide-react";
 import { deadlineState, deadlineText } from "@/claims/deadline";
+import { loadClaimEvidence } from "@/claims/evidence";
 import { loadClaim, loadSupportLines, loadVersionInfo } from "@/claims/store";
 import { retailerTotals } from "@/claims/support";
 import { monthLabel, STATUS_TEXT, type ClaimStatus } from "@/claims/types";
 import { ActionForm } from "@/components/ActionForm";
+import { EvidenceDrawer } from "@/components/evidence/EvidenceDrawer";
+import { EvidenceLink } from "@/components/evidence/EvidenceLink";
 import { PageHeader } from "@/components/desk/PageHeader";
 import { StatusPill, type StatusIcon, type StatusTone } from "@/components/desk/StatusPill";
 import { controlClass, labelClass } from "@/components/field-styles";
@@ -15,6 +18,8 @@ import { istDateOf } from "@/engine";
 import { userClient } from "@/lib/db";
 import { formatDate, formatInr } from "@/lib/format";
 import { requireTenant } from "@/lib/tenancy";
+import { evaluationFreshness, staleSentence } from "@/workspace/freshness";
+import { loadWorkspaceState } from "@/workspace/facts";
 import { disputeClaim, fileClaim, payClaim } from "../actions";
 
 export const metadata: Metadata = { title: "Claim | Scheme Claim Desk" };
@@ -39,14 +44,23 @@ function claimStatusMeta(status: ClaimStatus): { tone: StatusTone; icon: StatusI
   }
 }
 
-export default async function ClaimPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ClaimPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ evidence?: string }>;
+}) {
   const { id } = await params;
+  const { evidence: evidenceId } = await searchParams;
   await requireTenant();
   const db = await userClient();
   const claim = await loadClaim(db, id);
   if (!claim) notFound();
 
-  const [versions, lines] = await Promise.all([loadVersionInfo(db), loadSupportLines(db, id)]);
+  const [versions, lines, workspace] = await Promise.all([loadVersionInfo(db), loadSupportLines(db, id), loadWorkspaceState(db)]);
+  const evidence = evidenceId ? await loadClaimEvidence(db, claim, evidenceId) : null;
+  const stale = claim.status === "draft" ? staleSentence(evaluationFreshness(workspace.freshnessFacts)) : null;
   const v = versions.get(claim.ruleVersionId);
   const state = deadlineState(claim.deadline, claim.status, istDateOf(new Date()));
   const note = deadlineText(state);
@@ -63,7 +77,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
   const titlePrefix = [v?.brandName, v?.schemeCode].filter(Boolean).join(" ") || "Claim";
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+    <main className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <PageHeader
         backLink={{ href: "/claims", label: "Claims" }}
         title={`${titlePrefix}, ${monthLabel(claim.period, claim.part)}`}
@@ -75,16 +89,35 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
         }
       />
 
+      {stale && (
+        <p role="alert" className="flex items-start gap-2 rounded-sheet border border-check/25 bg-check-tint px-4 py-3 font-sans text-sm text-check">
+          <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            {stale} This draft may not match your data.{" "}
+            <Link href="/results" className="font-semibold underline">
+              Check again
+            </Link>{" "}
+            and prepare claims again before filing.
+          </span>
+        </p>
+      )}
+
+      {evidenceId && !evidence && (
+        <p role="status" className="rounded-sheet border border-line bg-surface-subtle px-4 py-3 font-sans text-sm text-ink-secondary">
+          That invoice line is not part of this claim, so no evidence can be shown.
+        </p>
+      )}
+
       <section
         aria-labelledby="claim-summary-heading"
-        className="overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]"
+        className="panel overflow-hidden"
       >
         <div className="flex flex-col gap-5 px-5 py-6 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div className="min-w-0 space-y-1.5">
-            <h2 id="claim-summary-heading" className="font-sans text-sm font-semibold text-ink-muted">
+            <h2 id="claim-summary-heading" className="meta font-semibold">
               Claim amount
             </h2>
-            <p className="tabular font-sans text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+            <p className="amount-primary tabular">
               {formatInr(claim.totalPaise)}
             </p>
             {note && (state.kind === "passed" || state.kind === "soon") && (
@@ -101,17 +134,17 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
 
           <dl className="grid grid-cols-2 gap-x-8 gap-y-3 font-sans text-sm sm:flex sm:flex-wrap sm:items-end">
             <div>
-              <dt className="text-ink-muted">Paid so far</dt>
+              <dt className="text-ink-secondary">Paid so far</dt>
               <dd className="tabular mt-0.5 text-base font-bold text-ok">{formatInr(claim.settledPaise)}</dd>
             </div>
             {shortPaidPaise > 0 && (
               <div>
-                <dt className="text-ink-muted">Short paid</dt>
+                <dt className="text-ink-secondary">Short paid</dt>
                 <dd className="tabular mt-0.5 text-base font-bold text-violation">{formatInr(shortPaidPaise)}</dd>
               </div>
             )}
             <div>
-              <dt className="text-ink-muted">Supporting lines</dt>
+              <dt className="text-ink-secondary">Supporting lines</dt>
               <dd className="tabular mt-0.5 text-base font-semibold text-ink">
                 {lines.length.toLocaleString("en-IN")} ({invoiceCount.toLocaleString("en-IN")}{" "}
                 {invoiceCount === 1 ? "invoice" : "invoices"})
@@ -139,10 +172,10 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
         <section
           aria-labelledby="status"
-          className="overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]"
+          className="panel overflow-hidden"
         >
           <div className="border-b border-line px-5 py-4 sm:px-6">
-            <h2 id="status" className="font-sans text-base font-semibold text-ink">
+            <h2 id="status" className="section-title">
               Where this claim stands
             </h2>
           </div>
@@ -150,8 +183,9 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
           <div className="px-5 py-5 sm:px-6">
             {claim.status === "draft" ? (
               <ActionForm action={fileClaim.bind(null, id)} className="space-y-4">
-                <p className="font-sans text-sm text-ink-muted">
-                  Once you have sent this claim to the brand, mark it as filed. A filed claim is never rebuilt.
+                <p className="font-sans text-sm text-ink-secondary">
+                  This app does not send claims to brands. Send the support sheet and summary yourself, then mark the
+                  claim as filed here. A filed claim is never rebuilt, and its lines are never claimed again.
                 </p>
                 <Button type="submit">Mark as filed</Button>
               </ActionForm>
@@ -196,25 +230,25 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
 
         <section
           aria-labelledby="rules"
-          className="overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]"
+          className="panel overflow-hidden"
         >
           <div className="flex items-center gap-2 border-b border-line px-5 py-4 sm:px-6">
             <FileText aria-hidden className="size-4 shrink-0 text-stamp" />
-            <h2 id="rules" className="font-sans text-base font-semibold text-ink">
+            <h2 id="rules" className="section-title">
               The scheme wording this claim rests on
             </h2>
           </div>
 
           <div className="px-5 py-5 sm:px-6">
             {quotes.length === 0 ? (
-              <p className="font-sans text-sm text-ink-muted">No circular clause quotes recorded for these lines.</p>
+              <p className="font-sans text-sm text-ink-secondary">No circular clause quotes recorded for these lines.</p>
             ) : (
               <ul className="space-y-3">
                 {quotes.map((q) => (
                   <li key={`${q.clausePage}|${q.clauseQuote}`}>
-                    <blockquote className="border-l-2 border-highlighter bg-surface-subtle/60 px-4 py-3 font-serif text-base leading-relaxed text-ink">
-                      <span>{q.clauseQuote}</span>
-                      <span className="tabular ml-2 font-sans text-sm text-ink-muted">· page {q.clausePage}</span>
+                    <blockquote className="rounded-control bg-surface-subtle px-4 py-3 font-serif text-base leading-relaxed text-ink">
+                      <span className="whitespace-pre-line">{q.clauseQuote}</span>
+                      <span className="tabular ml-2 font-sans text-sm text-ink-secondary">· page {q.clausePage}</span>
                     </blockquote>
                   </li>
                 ))}
@@ -226,13 +260,13 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
 
       <section
         aria-labelledby="retailers"
-        className="overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]"
+        className="panel overflow-hidden"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4 sm:px-6">
-          <h2 id="retailers" className="font-sans text-base font-semibold text-ink">
+          <h2 id="retailers" className="section-title">
             By retailer
           </h2>
-          <p className="tabular font-sans text-sm text-ink-muted">
+          <p className="tabular font-sans text-sm text-ink-secondary">
             {retailers.length.toLocaleString("en-IN")} {retailers.length === 1 ? "retailer" : "retailers"} ·{" "}
             {invoiceCount.toLocaleString("en-IN")} {invoiceCount === 1 ? "invoice" : "invoices"}
           </p>
@@ -248,17 +282,17 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
                     <div className="flex min-w-0 items-center gap-2.5">
                       <ChevronDown
                         aria-hidden
-                        className="size-4 shrink-0 text-ink-muted transition-transform duration-[160ms] group-open:rotate-180"
+                        className="size-4 shrink-0 text-ink-secondary transition-transform duration-[160ms] group-open:rotate-180"
                       />
                       <span className="min-w-0 break-words font-semibold text-ink [overflow-wrap:anywhere]">
                         {r.retailer}
                       </span>
                     </div>
                     <div className="flex shrink-0 items-baseline justify-between gap-4 pl-6 text-sm sm:justify-end sm:pl-0">
-                      <span className="tabular text-ink-muted">
+                      <span className="tabular text-ink-secondary">
                         {r.invoices.toLocaleString("en-IN")} invoice{r.invoices === 1 ? "" : "s"}
                       </span>
-                      <span className="tabular font-semibold text-ink">{formatInr(r.amountPaise)}</span>
+                      <span className="tabular font-semibold text-ink">{formatInr(r.amountPaise, true)}</span>
                     </div>
                   </summary>
 
@@ -271,11 +305,22 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
                         >
                           <span className="min-w-0 text-ink">
                             <span className="font-semibold">{l.voucherNo}</span>
-                            <span className="tabular text-ink-muted"> · {formatDate(l.date)} · </span>
+                            <span className="tabular text-ink-secondary"> · {formatDate(l.date)} · </span>
                             <span>{l.item}</span>
-                            <span className="tabular text-ink-muted"> × {l.quantity.toLocaleString("en-IN")}</span>
+                            <span className="tabular text-ink-secondary"> × {l.quantity.toLocaleString("en-IN")}</span>
                           </span>
-                          <span className="tabular shrink-0 font-semibold text-ink">{formatInr(l.amountPaise)}</span>
+                          <span className="flex shrink-0 items-baseline gap-4">
+                            {l.invoiceLineId && (
+                              <EvidenceLink
+                                href={`/claims/${id}?evidence=${l.invoiceLineId}`}
+                                aria-label={`Open evidence for ${l.voucherNo}, ${l.item}`}
+                                className="inline-flex min-h-11 items-center font-semibold text-stamp no-underline hover:underline md:min-h-8"
+                              >
+                                Evidence
+                              </EvidenceLink>
+                            )}
+                            <span className="tabular font-semibold text-ink">{formatInr(l.amountPaise, true)}</span>
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -286,6 +331,7 @@ export default async function ClaimPage({ params }: { params: Promise<{ id: stri
           })}
         </ul>
       </section>
+      {evidence && <EvidenceDrawer view={evidence} closeHref={`/claims/${id}`} />}
     </main>
   );
 }

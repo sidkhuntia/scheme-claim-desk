@@ -1,15 +1,12 @@
 import ExcelJS from "exceljs";
 import type { InvoiceLine } from "@/engine";
+import { toCsv } from "@/lib/csv";
 import { retailers, skuById, skus, brands } from "./catalogue";
 
 const retailerName = new Map(retailers.map((r) => [r.id, r.name]));
 const rupees = (paise: number) => (paise / 100).toFixed(2);
 const ddmmyyyy = (iso: string) => `${iso.slice(8)}-${iso.slice(5, 7)}-${iso.slice(0, 4)}`;
-const csvCell = (v: string | number) => {
-  const s = String(v);
-  return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
-};
-const csv = (rows: (string | number)[][]) => `${rows.map((r) => r.map(csvCell).join(",")).join("\n")}\n`;
+const csv = (rows: (string | number)[][]) => toCsv(rows, "\n");
 
 export function itemMasterCsv(): string {
   const brandName = new Map(brands.map((b) => [b.id, b.name]));

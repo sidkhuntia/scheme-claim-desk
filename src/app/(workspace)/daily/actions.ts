@@ -48,6 +48,8 @@ export async function dailyAction(_prev: DailyState, formData: FormData): Promis
   const check = checkToday(analysis.lines, stored, retailerIds, rules, (id) => itemName.get(id) ?? "Item");
 
   if (formData.get("intent") !== "save") return { summary, check };
+  // Saving writes to the sales register, so it needs the person's explicit confirmation.
+  if (formData.get("confirm") !== "yes") return { summary, check, error: "Confirm before saving these invoices." };
 
   const done = await saveImport(db, tenant.id, { fileName: read.fileName, signature: analysis.signature, mapping: analysis.mapping, lines: analysis.lines });
   if (!done.ok) return { summary, check, error: done.message };

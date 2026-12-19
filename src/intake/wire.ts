@@ -33,6 +33,7 @@ const fieldSchema = (value: Record<string, unknown>, description: string) => ({
         page: { type: "integer", description: "Page number, starting at 1" },
       },
       required: ["value", "quote", "page"],
+      additionalProperties: false,
     },
   ],
 });
@@ -64,6 +65,7 @@ const PROPERTIES: Record<FieldKey, ReturnType<typeof fieldSchema>> = {
           percent: { type: "number", description: "Discount percent for the slab" },
         },
         required: ["minRupees", "percent"],
+        additionalProperties: false,
       },
     },
     "Monthly value slabs, lowest first",
@@ -90,6 +92,7 @@ const BODY = {
     },
   },
   required: ["type", ...FIELD_KEYS, "transcript"],
+  additionalProperties: false,
 };
 
 export const readingSchema = () =>

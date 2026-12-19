@@ -20,6 +20,7 @@ const schema = () =>
       FIELDS.map((f) => [f, { anyOf: [{ type: "null" }, { type: "integer", minimum: 0 }], description: FIELD_LABELS[f] }]),
     ),
     required: [...FIELDS],
+    additionalProperties: false,
   } as never, {
     validate: (v) =>
       v && typeof v === "object" && !Array.isArray(v)

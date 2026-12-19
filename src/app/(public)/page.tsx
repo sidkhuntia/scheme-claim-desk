@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { Calculator, CircleX, FileCheck2, TableProperties } from "lucide-react";
-import { tryDemo } from "@/app/demo/actions";
-import { LandingProofDemo } from "@/components/public/LandingProofDemo";
-import { Button } from "@/components/ui/button";
+import { HeroInvoice } from "@/components/public/HeroInvoice";
+import { TryDemoForm } from "@/components/site/TryDemoForm";
 import { authErrorMessage } from "@/lib/auth/forms";
+import { landingScenarios } from "@/sample/landing";
 
 const DEMO_ERRORS: Record<string, string> = {
-  seed: "The demo could not be set up just now. Try again in a minute.",
+  expired: "This sample has expired. Choose Try the live demo to start again.",
+  seed: "Your demo could not be set up just now. Try again in a minute.",
+  unknown: "Your demo could not be opened. Try again.",
 };
 
 const TRUST_PILLARS = [
@@ -32,51 +34,39 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const problem = demo ? (DEMO_ERRORS[demo] ?? authErrorMessage(demo) ?? "The demo could not be opened. Try again.") : null;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-      <section aria-labelledby="hero-heading" className="max-w-3xl">
-        <h1 id="hero-heading" className="hero-title text-ink">
-          Claim back every rupee of scheme discount you have paid out.
-        </h1>
-        <p className="mt-5 max-w-2xl font-sans text-base text-ink-muted">
-          Upload each brand&apos;s circular and your Tally register. Code checks every invoice against the exact wording
-          and builds the claim sheet.
-        </p>
-
-        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <form action={tryDemo}>
-            <Button type="submit" size="lg">
-              Try the demo
-            </Button>
-          </form>
-          <Link
-            href="/sign-in"
-            className="inline-flex min-h-11 items-center font-sans text-base font-semibold text-stamp underline decoration-stamp/40 underline-offset-4 hover:text-stamp-hover hover:decoration-stamp"
-          >
-            Sign in
-          </Link>
-        </div>
-
-        {problem && (
-          <div
-            role="alert"
-            className="mt-5 flex max-w-xl items-start gap-2.5 rounded-control border border-violation/30 bg-violation-tint px-3.5 py-2.5 font-sans text-sm font-medium text-violation"
-          >
-            <CircleX aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <span>{problem}</span>
-          </div>
-        )}
-      </section>
-
-      <section aria-labelledby="proof-preview-heading" className="mt-14 sm:mt-16">
-        <div className="mb-5 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
-          <h2 id="proof-preview-heading" className="heading text-ink">
-            See how an invoice is checked against the circular
-          </h2>
-          <p className="font-sans text-sm text-ink-muted">
-            Switch between a daily dispatch check and a month-end claim.
+    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <section aria-labelledby="hero-heading" className="grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-14">
+        <div>
+          <h1 id="hero-heading" className="hero-title hero-title-split text-ink">
+            Catch scheme discounts the brand won&apos;t repay.
+          </h1>
+          <p className="mt-5 max-w-md font-sans text-base text-ink-muted">
+            For FMCG distributors. Every invoice is checked against the brand&apos;s circular before dispatch, and each
+            claim carries its proof.
           </p>
+
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <TryDemoForm size="lg" />
+            <Link
+              href="/sign-in"
+              className="inline-flex min-h-11 items-center font-sans text-base font-semibold text-stamp underline decoration-stamp/40 underline-offset-4 hover:text-stamp-hover hover:decoration-stamp"
+            >
+              Sign in
+            </Link>
+          </div>
+
+          {problem && (
+            <div
+              role="alert"
+              className="mt-5 flex max-w-xl items-start gap-2.5 rounded-control border border-violation/30 bg-violation-tint px-3.5 py-2.5 font-sans text-sm font-medium text-violation"
+            >
+              <CircleX aria-hidden className="mt-0.5 size-4 shrink-0" />
+              <span>{problem}</span>
+            </div>
+          )}
         </div>
-        <LandingProofDemo />
+
+        <HeroInvoice scenario={landingScenarios()[0]} />
       </section>
 
       <section aria-labelledby="how-heading" className="mt-16 sm:mt-20">
@@ -112,11 +102,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             and month-end claim packs ready to review.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <form action={tryDemo}>
-              <Button type="submit" size="lg">
-                Try the demo
-              </Button>
-            </form>
+            <TryDemoForm size="lg" />
             <Link
               href="/sign-up"
               className="inline-flex min-h-11 items-center font-sans text-base font-semibold text-stamp underline decoration-stamp/40 underline-offset-4 hover:text-stamp-hover hover:decoration-stamp"

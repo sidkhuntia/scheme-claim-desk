@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { signOut } from "@/app/(auth)/actions";
-import { tryDemo } from "@/app/demo/actions";
+import { TryDemoForm } from "./TryDemoForm";
 import { BrandMark } from "@/components/desk/BrandMark";
 import { Button } from "@/components/ui/button";
 import { getSessionUser } from "@/lib/auth/session";
@@ -33,11 +33,7 @@ export async function PublicHeader() {
               >
                 Sign in
               </Link>
-              <form action={tryDemo}>
-                <Button type="submit" variant="outline" size="sm" className="px-2.5 sm:px-4">
-                  Try the demo
-                </Button>
-              </form>
+              <TryDemoForm variant="outline" size="sm" className="px-2.5 sm:px-4" />
             </>
           )}
         </nav>

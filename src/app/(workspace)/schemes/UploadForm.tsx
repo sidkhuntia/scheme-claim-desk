@@ -7,24 +7,20 @@ import { controlClass, labelClass } from "@/components/field-styles";
 import { Button } from "@/components/ui/button";
 import { uploadCircular, type UploadState } from "./actions";
 
-export function UploadForm({ brands }: { brands: { id: string; name: string }[] }) {
+export function UploadForm({ brands, embedded = false }: { brands: { id: string; name: string }[]; embedded?: boolean }) {
   const [state, run, pending] = useActionState<UploadState, FormData>(uploadCircular, null);
 
   return (
-    <section
-      aria-labelledby="add-circular-heading"
-      className="overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]"
-    >
-      <div className="border-b border-line px-5 py-4 sm:px-6">
-        <h2 id="add-circular-heading" className="font-sans text-base font-semibold text-ink">
-          Add a circular
-        </h2>
-        <p className="mt-1 font-sans text-sm text-ink-muted">
-          Upload a brand PDF or WhatsApp photo to extract scheme rules with page citations.
-        </p>
-      </div>
+    <section aria-labelledby="add-circular-heading" className={embedded ? undefined : "panel overflow-hidden"}>
+      {!embedded && (
+        <div className="border-b border-line px-5 py-4 sm:px-6">
+          <h2 id="add-circular-heading" className="section-title">
+            Upload circular
+          </h2>
+        </div>
+      )}
 
-      <form action={run} className="space-y-4 px-5 py-5 sm:px-6">
+      <form action={run} className={embedded ? "space-y-4" : "space-y-4 px-5 py-5 sm:px-6"}>
         <fieldset disabled={pending} className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="brandId" className={`${labelClass} block`}>
@@ -53,6 +49,10 @@ export function UploadForm({ brands }: { brands: { id: string; name: string }[] 
           />
         </fieldset>
 
+        <p className="text-sm text-ink-secondary">
+          Use English sample documents only. When AI is enabled, the circular is sent to OpenRouter and its model provider.
+          Check each value against your original before confirming.
+        </p>
         <Button type="submit" disabled={pending} className="w-full sm:w-auto">
           {pending ? "Reading the circular" : "Read circular"}
         </Button>

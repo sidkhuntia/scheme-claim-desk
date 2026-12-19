@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ExcelJS from "exceljs";
+import { parseCsv } from "@/lib/csv";
 import { deadlineState, deadlineText } from "./deadline";
 import { figures, statusAfterPayment } from "./figures";
 import { retailerTotals, supportCsv, supportXlsx, type SupportLine } from "./support";
@@ -97,6 +98,17 @@ describe("support sheet", () => {
     expect(rows[1].startsWith("Aher Super Mart,INV-3")).toBe(true);
     expect(rows[2]).toContain('"Rs 50,000 and above 3%, ""net value"""');
     expect(rows.at(-1)).toBe("Total,,,,,,,47.50,,");
+  });
+
+  it("keeps register text from running as a formula in a spreadsheet", () => {
+    const csv = supportCsv([line({ retailer: "=cmd|' /C calc'!A0", voucherNo: "+1", item: "@SUM(1)", clauseQuote: "-2+3", amountPaise: -250 })]);
+    const [, row, total] = parseCsv(csv);
+    expect(row.slice(0, 2)).toEqual(["'=cmd|' /C calc'!A0", "'+1"]);
+    expect(row[3]).toBe("'@SUM(1)");
+    expect(row[8]).toBe("'-2+3");
+    expect(row[7]).toBe("-2.50");
+    expect(total[7]).toBe("-2.50");
+    for (const cell of [row[0], row[1], row[3], row[8]]) expect(cell).toMatch(/^'/);
   });
 
   it("writes an Excel file with a retailer sheet and the lines", async () => {

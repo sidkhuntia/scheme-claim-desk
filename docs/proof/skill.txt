@@ -1,0 +1,32 @@
+Sat Dec 19 11:21:47 UTC 2026
+aws-cli/2.43.5 Python/3.15.3 Darwin/27.0.0 source/arm64
+name: aws-amplify
+version: 3
+{"version": "v3"}
+
+14ff3d0279a0b3cd783ef6f13881cd97fbfe05a9ff7fe2bf0679a6974cfff551  SKILL.md
+8badd3a42e55a52dfafbbd8abde5a6231537d9e0a0559c6d87466d717072803f  references/backend-local-run.md
+03fa1bd73a4379e3c3ac5e496f13858d21a1fa8c26d7dca61641816a644abc1c  references/backend-deploy.md
+022a7409954a72710e19bf797c0fba03a8cbc918a99f11c0769bc72ace985617  references/core-var.md
+a4e350386eaeadffafb207e286a830ccdd5f62e385757e9fd759b32ea10551a5  references/deployment-deploy.md
+
+$ aws agent-toolkit list-installed-skills --output json (home directory redacted)
+{
+    "skills": [
+        {
+            "agent": "Universal (Codex, Devin, Gemini CLI, OpenCode, Windsurf)",
+            "name": "aws-amplify",
+            "path": "~/.agents/skills/aws-amplify/SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-amplify",
+            "path": "~/.claude/skills/aws-amplify/SKILL.md"
+        },
+        {
+            "agent": "Cursor",
+            "name": "aws-amplify",
+            "path": "~/.cursor/skills/aws-amplify/SKILL.md"
+        }
+    ]
+}

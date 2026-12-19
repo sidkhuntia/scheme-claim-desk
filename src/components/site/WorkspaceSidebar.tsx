@@ -3,22 +3,16 @@
 import { BrandMark } from "@/components/desk/BrandMark";
 import { WorkspaceNavContent, type WorkspaceNavProps } from "./WorkspaceNavContent";
 
-export function WorkspaceSidebar({ tenantName, isDemo, userEmail }: WorkspaceNavProps) {
+export function WorkspaceSidebar(props: WorkspaceNavProps) {
   return (
     <aside
       aria-label="Workspace sidebar"
-      className="hidden border-r border-line bg-sheet lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:shrink-0 lg:flex-col print:hidden"
+      className="hidden border-r border-line bg-sheet lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[232px] lg:shrink-0 lg:flex-col print:hidden"
     >
-      <div className="flex h-16 items-center border-b border-line px-4">
+      <div className="flex h-[60px] shrink-0 items-center border-b border-line px-4">
         <BrandMark href="/dashboard" size="sm" />
       </div>
-
-      <WorkspaceNavContent
-        tenantName={tenantName}
-        isDemo={isDemo}
-        userEmail={userEmail}
-        navLabel="Main"
-      />
+      <WorkspaceNavContent {...props} navLabel="Main" />
     </aside>
   );
 }

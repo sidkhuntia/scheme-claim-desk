@@ -32,11 +32,11 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
   const periodLabel = monthLabel(claim.period, claim.part);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 print:max-w-none print:px-0 print:py-0">
+    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 print:max-w-none print:px-0 print:py-0">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 font-sans print:hidden">
         <Link
           href={`/claims/${id}`}
-          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink-muted no-underline hover:text-stamp"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink-secondary no-underline hover:text-stamp"
         >
           <ArrowLeft aria-hidden className="size-4 shrink-0" />
           <span>Back to the claim</span>
@@ -44,13 +44,13 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
         <PrintButton />
       </div>
 
-      <article className="rounded-sheet border border-line bg-sheet p-6 shadow-[var(--shadow-sheet)] sm:p-10 print:rounded-none print:border-0 print:bg-white print:p-0 print:shadow-none">
+      <article className="panel p-6 sm:p-10 print:rounded-none print:border-0 print:bg-white print:p-0 print:shadow-none">
         <header className="flex flex-col gap-3 border-b-2 border-ink pb-5 print:gap-1 print:pb-2 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <h1 className="heading text-ink">Scheme claim</h1>
-            <p className="mt-1 font-sans text-base font-semibold text-ink">{tenant.name}</p>
+            <h1 className="heading text-ink">Scheme claim{claim.status === "draft" ? " (draft)" : ""}</h1>
+            <p className="mt-1 section-title">{tenant.name}</p>
           </div>
-          <div className="font-sans text-sm text-ink-muted sm:text-right">
+          <div className="font-sans text-sm text-ink-secondary sm:text-right">
             <p className="tabular font-semibold text-ink">{periodLabel}</p>
             <p className="tabular mt-0.5">Prepared {generatedDate}</p>
           </div>
@@ -58,28 +58,32 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
 
         <dl className="mt-6 grid gap-x-8 gap-y-3 border-b border-line pb-6 font-sans text-sm print:mt-3 print:gap-y-1 print:pb-3 sm:grid-cols-2">
           <div className="flex justify-between gap-4 border-b border-line/60 pb-2 sm:border-b-0 sm:pb-0">
-            <dt className="text-ink-muted">Claim by</dt>
+            <dt className="text-ink-secondary">Claim by</dt>
             <dd className="text-right font-semibold text-ink">{tenant.name}</dd>
           </div>
           <div className="flex justify-between gap-4 border-b border-line/60 pb-2 sm:border-b-0 sm:pb-0">
-            <dt className="text-ink-muted">To</dt>
+            <dt className="text-ink-secondary">To</dt>
             <dd className="text-right font-semibold text-ink">{v?.brandName ?? "Brand"}</dd>
           </div>
           <div className="flex justify-between gap-4 border-b border-line/60 pb-2 sm:border-b-0 sm:pb-0">
-            <dt className="text-ink-muted">Scheme</dt>
+            <dt className="text-ink-secondary">Scheme</dt>
             <dd className="text-right font-semibold text-ink">{v?.schemeCode ?? "Scheme"}</dd>
           </div>
           <div className="flex justify-between gap-4 border-b border-line/60 pb-2 sm:border-b-0 sm:pb-0">
-            <dt className="text-ink-muted">Month</dt>
+            <dt className="text-ink-secondary">Month</dt>
             <dd className="tabular text-right font-semibold text-ink">{periodLabel}</dd>
           </div>
+          <div className="flex justify-between gap-4 border-b border-line/60 pb-2 sm:border-b-0 sm:pb-0">
+            <dt className="text-ink-secondary">Scheme version</dt>
+            <dd className="tabular text-right font-semibold text-ink">{v ? `v${v.version}` : "Not available"}</dd>
+          </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-ink-muted">Date</dt>
+            <dt className="text-ink-secondary">Date</dt>
             <dd className="tabular text-right font-semibold text-ink">{generatedDate}</dd>
           </div>
           {claim.deadline && (
             <div className="flex justify-between gap-4">
-              <dt className="text-ink-muted">Filing deadline</dt>
+              <dt className="text-ink-secondary">Filing deadline</dt>
               <dd className="tabular text-right font-semibold text-ink">{formatDate(claim.deadline)}</dd>
             </div>
           )}
@@ -89,13 +93,13 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
           aria-labelledby="claim-total-heading"
           className="mt-6 rounded-control border border-line bg-surface-subtle/50 px-5 py-4 print:mt-3 print:px-3 print:py-2 print:border-ink/25 print:bg-transparent"
         >
-          <h2 id="claim-total-heading" className="font-sans text-sm font-semibold text-ink-muted">
+          <h2 id="claim-total-heading" className="font-sans text-sm font-semibold text-ink-secondary">
             Total claim amount
           </h2>
-          <p className="tabular mt-1 font-sans text-3xl font-bold tracking-tight text-ink print:mt-0 print:text-2xl sm:text-4xl">
+          <p className="amount-primary tabular mt-1 print:mt-0 print:text-[26px]">
             {formatInr(claim.totalPaise)}
           </p>
-          <p className="tabular mt-1.5 font-sans text-sm text-ink-muted print:mt-0.5">
+          <p className="tabular mt-1.5 font-sans text-sm text-ink-secondary print:mt-0.5">
             {lines.length.toLocaleString("en-IN")} invoice {lines.length === 1 ? "line" : "lines"} on{" "}
             {invoices.toLocaleString("en-IN")} {invoices === 1 ? "invoice" : "invoices"},{" "}
             {retailers.length.toLocaleString("en-IN")} {retailers.length === 1 ? "retailer" : "retailers"}. Every line
@@ -104,13 +108,13 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
         </section>
 
         <section aria-labelledby="by-retailer-heading" className="mt-8 print:mt-3">
-          <h2 id="by-retailer-heading" className="font-sans text-base font-semibold text-ink">
+          <h2 id="by-retailer-heading" className="section-title">
             By retailer
           </h2>
           <div className="mt-3 overflow-x-auto print:mt-1 print:overflow-visible">
             <table className="w-full font-sans text-sm print:table-fixed">
-              <thead>
-                <tr className="border-y border-ink/25 bg-surface-subtle text-left text-ink-muted print:bg-transparent">
+              <thead className="print:table-header-group">
+                <tr className="border-y border-ink/25 bg-surface-subtle text-left text-ink-secondary print:bg-transparent">
                   <th scope="col" className="py-2.5 pr-4 pl-2 font-semibold print:py-1">
                     Retailer
                   </th>
@@ -132,7 +136,7 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
                       {r.invoices.toLocaleString("en-IN")}
                     </td>
                     <td className="tabular py-2.5 pr-2 pl-4 text-right font-medium text-ink print:py-1">
-                      {formatInr(r.amountPaise)}
+                      {formatInr(r.amountPaise, true)}
                     </td>
                   </tr>
                 ))}
@@ -143,7 +147,7 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
                   <td className="tabular px-4 py-3 text-right print:py-1.5">
                     {retailers.reduce((sum, r) => sum + r.invoices, 0).toLocaleString("en-IN")}
                   </td>
-                  <td className="tabular py-3 pr-2 pl-4 text-right print:py-1.5">{formatInr(claim.totalPaise)}</td>
+                  <td className="tabular py-3 pr-2 pl-4 text-right print:py-1.5">{formatInr(claim.totalPaise, true)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -152,15 +156,15 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
 
         {quotes.length > 0 && (
           <section aria-labelledby="wording-heading" className="mt-8 print:mt-3">
-            <h2 id="wording-heading" className="font-sans text-base font-semibold text-ink">
+            <h2 id="wording-heading" className="section-title">
               Scheme wording
             </h2>
             <ul className="mt-3 space-y-2.5 print:mt-1 print:space-y-1">
               {quotes.map((q) => (
                 <li key={`${q.clausePage}|${q.clauseQuote}`}>
-                  <blockquote className="border-l-2 border-highlighter bg-surface-subtle/50 px-4 py-2.5 font-serif text-sm leading-relaxed text-ink print:px-2 print:py-1 print:border-ink/40 print:bg-transparent">
+                  <blockquote className="rounded-control bg-surface-subtle px-4 py-2.5 font-serif text-sm leading-relaxed text-ink print:rounded-none print:bg-transparent print:px-0 print:py-1">
                     <span>{q.clauseQuote}</span>
-                    <span className="tabular ml-1.5 font-sans text-sm text-ink-muted">
+                    <span className="tabular ml-1.5 font-sans text-sm text-ink-secondary">
                       · circular page {q.clausePage}
                     </span>
                   </blockquote>
@@ -170,14 +174,14 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
           </section>
         )}
 
-        <footer className="mt-10 flex flex-col gap-6 border-t border-line pt-5 font-sans text-sm text-ink-muted break-inside-avoid print:mt-4 print:gap-3 print:pt-3 sm:flex-row sm:items-end sm:justify-between">
+        <footer className="mt-10 flex flex-col gap-6 border-t border-line pt-5 font-sans text-sm text-ink-secondary break-inside-avoid print:mt-4 print:gap-3 print:pt-3 sm:flex-row sm:items-end sm:justify-between">
           <p className="max-w-md">
             Prepared from verified scheme circular rules and matched sales register lines. Attached support sheet lists
             every invoice and SKU line item.
           </p>
           <div className="shrink-0 sm:text-right">
             <p className="font-semibold text-ink">For {tenant.name}</p>
-            <p className="mt-8 border-t border-line pt-1.5 text-sm text-ink-muted">Authorised signatory</p>
+            <p className="mt-8 border-t border-line pt-1.5 text-sm text-ink-secondary">Authorised signatory</p>
           </div>
         </footer>
       </article>

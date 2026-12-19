@@ -1,5 +1,5 @@
 import "server-only";
-import { schemeRuleSchema, type ConfirmedRule, type InvoiceLine, type LineResult } from "@/engine";
+import { schemeRuleSchema, type ConfirmedRule, type InvoiceLine, type LineResult, type SchemeRule } from "@/engine";
 import { chunks, fetchAll, rows } from "@/lib/data";
 import type { userClient } from "@/lib/db";
 import { mappedSkus, type MappingSet } from "@/intake/mapping";
@@ -192,14 +192,16 @@ export async function saveEvaluation(
   results: readonly LineResult[],
 ): Promise<{ ok: true; runId: string } | { ok: false }> {
   const idOf = new Map(stored.map((s) => [`${s.line.voucherNo}#${s.line.lineNo}`, s.id]));
-  // only the latest run is kept
-  const cleared = await db.from("evaluation_run").delete().eq("tenant_id", tenantId);
-  if (cleared.error) return { ok: false };
 
+  // The new run is saved first and the older ones removed only after every result is in, so a
+  // failure part way never leaves the distributor without a check. Only the latest run is kept.
   const run = await db.from("evaluation_run").insert({ tenant_id: tenantId, line_count: results.length }).select("id");
   const runId = rows<{ id: string }>(run.data)[0]?.id;
   if (!runId) return { ok: false };
 
+  const discard = async () => {
+    await db.from("evaluation_run").delete().eq("id", runId);
+  };
   for (const part of chunks(results, 500)) {
     const saved = await db.from("line_result").insert(
       part.map((r) => ({
@@ -217,8 +219,13 @@ export async function saveEvaluation(
         detail: r.detail ?? null,
       })),
     );
-    if (saved.error) return { ok: false };
+    if (saved.error) {
+      await discard();
+      return { ok: false };
+    }
   }
+  const pruned = await db.from("evaluation_run").delete().eq("tenant_id", tenantId).neq("id", runId);
+  if (pruned.error) return { ok: false };
   return { ok: true, runId };
 }
 
@@ -349,4 +356,42 @@ export async function loadResultPage(
     clause: r.clause as StoredResult["clause"],
     detail: r.detail as StoredResult["detail"],
   }));
+}
+
+export type RuleVersionRef = { id: string; schemeCode: string; version: number; brandId: string; rule: SchemeRule };
+
+// A confirmed rule version by id, newer or older. A result and a claim each name the version they
+// were made under, and that version is shown with them even after the scheme has been revised.
+export async function loadRuleVersion(db: Db, id: string): Promise<RuleVersionRef | null> {
+  const { data } = await db.from("scheme_rule_version").select("id, scheme_id, version, rule").eq("id", id).eq("status", "confirmed").limit(1);
+  const v = rows<{ id: string; scheme_id: string; version: number; rule: unknown }>(data)[0];
+  if (!v) return null;
+  const parsed = schemeRuleSchema.safeParse(v.rule);
+  if (!parsed.success) return null;
+  const scheme = rows<{ scheme_code: string; brand_id: string }>((await db.from("scheme").select("scheme_code, brand_id").eq("id", v.scheme_id).limit(1)).data)[0];
+  if (!scheme) return null;
+  return { id: v.id, schemeCode: scheme.scheme_code, version: v.version, brandId: scheme.brand_id, rule: parsed.data };
+}
+
+export async function loadResultFor(db: Db, runId: string, invoiceLineId: string): Promise<StoredResult | null> {
+  const { data } = await db
+    .from("line_result")
+    .select("invoice_line_id, rule_version_id, status, reason, expected_paise, given_paise, variance_paise, claimable_paise, clause, detail")
+    .eq("run_id", runId)
+    .eq("invoice_line_id", invoiceLineId)
+    .limit(1);
+  const r = rows<Record<string, unknown>>(data)[0];
+  if (!r) return null;
+  return {
+    invoiceLineId: r.invoice_line_id as string,
+    ruleVersionId: r.rule_version_id as string | null,
+    status: r.status as StoredResult["status"],
+    reason: r.reason as StoredResult["reason"],
+    expectedPaise: Number(r.expected_paise),
+    givenPaise: Number(r.given_paise),
+    variancePaise: Number(r.variance_paise),
+    claimablePaise: Number(r.claimable_paise),
+    clause: r.clause as StoredResult["clause"],
+    detail: r.detail as StoredResult["detail"],
+  };
 }

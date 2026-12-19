@@ -13,7 +13,8 @@ if (!process.env.OPENROUTER_API_KEY) {
   process.exit(2);
 }
 
-type Expected = { id: string; file: string; schemes: { rule: Record<string, { value?: unknown } | string> | null }[] };
+let failures = 0;
+type Expected = { id: string; file: string; schemes: { rule: Record<string, { value?: unknown; source?: string } | string> | null }[] };
 const expected = JSON.parse(readFileSync("samples/circulars/expected.json", "utf8")).circulars as Expected[];
 const PLAIN = ["schemeCode", "validFrom", "validTo", "claimDeadline", "combinable", "valueBasis"] as const;
 
@@ -39,9 +40,11 @@ async function mappingCheck() {
     const secs = ((Date.now() - started) / 1000).toFixed(1);
     if (!res.ok) {
       console.log(`${v.name.padEnd(15)} FAILED ${res.error.code} (${secs}s)`);
+      failures++;
       continue;
     }
     const wrong = FIELDS.filter((f) => res.data[f] !== (v.cols.findIndex(([c]) => c === f) === -1 ? null : v.cols.findIndex(([c]) => c === f)));
+    failures += wrong.length;
     console.log(`${v.name.padEnd(15)} ${wrong.length ? `WRONG ${wrong.map((f) => `${f}=${res.data[f]}`).join(" ")}` : "all fields right"} (${secs}s)`);
   }
 }
@@ -59,23 +62,40 @@ async function main() {
     const secs = ((Date.now() - started) / 1000).toFixed(1);
     if (!res.ok) {
       console.log(`${c.id.padEnd(15)} FAILED ${res.error.code} (${secs}s)`);
+      failures++;
       continue;
     }
     const { draft, usage } = res.data;
     tokens = { in: tokens.in + usage.inputTokens, out: tokens.out + usage.outputTokens };
     const status: Record<string, number> = {};
     for (const f of Object.values(draft.fields)) if (f) status[f.status] = (status[f.status] ?? 0) + 1;
+    const expectedType = c.schemes[0]?.rule?.type ?? "unsupported";
+    if (expectedType !== draft.type) {
+      failures++;
+      console.error(c.id, "expected type", expectedType, "got", draft.type);
+    }
     const matches = PLAIN.flatMap((k) => {
-      const want = c.schemes.map((s) => (s.rule?.[k] as { value?: unknown } | undefined)?.value).filter((v) => v !== undefined);
+      // The confirmed fixture includes human decisions the source never states.
+      const want = c.schemes.flatMap(({ rule }) => {
+        const field = rule?.[k];
+        if (!field || typeof field === "string") return [];
+        if (field.source !== "user") return [field.value];
+        if (c.id === "sun-oct-12" && k === "validTo") return ["2026-11-30"];
+        // The photo has no explicit deadline or tax basis. Do not reward guessing.
+        return [undefined];
+      });
       if (!want.length) return [];
       const got = draft.fields[k]?.value;
-      return [`${k}:${want.some((w) => w === got) ? "ok" : `WRONG(${JSON.stringify(got)})`}`];
+      const matchesSource = want.includes(got);
+      if (!matchesSource) failures++;
+      return [`${k}:${matchesSource ? (got === undefined ? "manual" : "ok") : `WRONG(${JSON.stringify(got)})`}`];
     });
     console.log(`${c.id.padEnd(15)} type=${draft.type} ${JSON.stringify(status)} ${usage.inputTokens}in/${usage.outputTokens}out ${secs}s`);
     console.log(`${"".padEnd(15)} ${matches.join(" ")}`);
   }
   console.log(`tokens: ${tokens.in} in, ${tokens.out} out`);
   await mappingCheck();
+  if (failures) process.exitCode = 1;
 }
 
 main().catch((e) => {

@@ -13,16 +13,10 @@ function LedgerEmblem({ size }: { size: "sm" | "md" }) {
   return (
     <span
       aria-hidden
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-sm bg-stamp text-sheet shadow-xs",
-        dimensions,
-      )}
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-control bg-stamp text-sheet", dimensions)}
     >
       <svg viewBox="0 0 24 24" fill="none" className="size-[18px]">
-        <rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="1.75" opacity="0.35" />
-        <path d="M7.5 9H16.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-        <path d="M7.5 12.5H13.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-        <rect x="7" y="15" width="10" height="2.75" rx="0.75" fill="var(--highlighter)" />
+        <path d="M6 7.5h12M6 12h12M6 16.5h7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
     </span>
   );
@@ -31,8 +25,8 @@ function LedgerEmblem({ size }: { size: "sm" | "md" }) {
 export function BrandMark({ href, showWordmark = true, size = "md", className }: BrandMarkProps) {
   const wordmarkClass =
     size === "sm"
-      ? "min-w-0 truncate font-sans text-sm font-extrabold tracking-[-0.025em] text-ink sm:text-base"
-      : "min-w-0 truncate font-sans text-lg font-extrabold tracking-[-0.03em] text-ink";
+      ? "min-w-0 truncate font-sans text-sm font-semibold tracking-[-0.01em] text-ink sm:text-base"
+      : "min-w-0 truncate font-sans text-lg font-semibold tracking-[-0.015em] text-ink";
 
   const gapClass = size === "sm" ? "gap-2" : "gap-2.5";
 
