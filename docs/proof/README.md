@@ -4,6 +4,18 @@ The AWS Agent Toolkit aws-amplify skill guided the Gen 3 backend, authentication
 
 The release review used the skill’s local run, backend deployment, deployment and secret-management references. The local run supplies the frontend with its backend endpoint and publishable key. The deployment instructions keep the OpenRouter secret on the server.
 
+## Amplify in Claude Code
+
+These frames come from the December 12, 2026 recording of Scheme Claim Desk. The [AWS Agent Toolkit installation record](skill.txt) from December 19 also lists the skill for Claude Code.
+
+**00:06** — Filtering the skills list for AWS shows `aws-amplify` in the project session.
+
+![Claude Code skill list filtered to aws-amplify](01-skill-listed.png)
+
+**00:46** — Claude Code loads the skill and reads its AWS integration guide while preparing a deployment with AI disabled. The [live application](https://scheme-claim-desk.amplify.app) was deployed later.
+
+![Claude Code shows Loaded skill and reads integration-aws.md in scheme-claim-desk](02-skill-in-use.png)
+
 ## Review the evidence
 
 - [Daily check and source clause](invoice-evidence.png) shows the seeded invoice from the walkthrough.
