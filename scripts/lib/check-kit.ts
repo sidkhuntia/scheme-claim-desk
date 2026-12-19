@@ -123,7 +123,8 @@ const REACT_PROPS = "__reactProps$";
 // Hidden inputs are left out: the ones React adds to a server action form are not its own.
 export async function settled(page: Page, timeout = 20_000) {
   await page.waitForLoadState("load");
-  await page.locator("main").first().waitFor({ timeout });
+  // The page's own heading, not the grey "Loading" placeholder that stands in while it streams.
+  await page.locator("main h1").first().waitFor({ timeout });
   try {
     await page.waitForFunction(
       (key) => {

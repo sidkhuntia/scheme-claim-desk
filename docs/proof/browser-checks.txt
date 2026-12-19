@@ -95,3 +95,76 @@ PASS  the demo distributors that were there before are untouched
 PASS  no user that was there before was removed
 PASS  and nothing this run made is left behind
 ALL CHECKS PASSED
+
+$ tsx --conditions=react-server scripts/import-check.ts
+PASS  six sample schemes are confirmed (6)
+PASS  a new layout is matched by column names and says so
+PASS  a clean file offers to import
+PASS  and says it is ready to import
+PASS  the steps say the person is at Confirm
+PASS  checking writes nothing
+PASS  layout A imports (2,199 lines)
+PASS  layout B (Excel, title rows, other column names) reads without problems
+PASS  all 3274 history lines are stored (3274)
+PASS  importing the same file again changes nothing
+PASS  one saved mapping per layout (2)
+PASS  a layout imported before is recognised from its saved mapping
+PASS  before any check the review page says one is still to run
+PASS  the stored results match the golden file exactly, status and reason by status and reason
+PASS  the Needs attention tab counts 64 lines
+PASS  and it is the tab shown first
+PASS  the first page of Needs attention shows 50 lines
+PASS  it says which lines are shown and has a next page
+PASS  other tabs list their lines too
+PASS  filtering by "Discount differs from the scheme" lists its 45 lines (45)
+PASS  a result shows its amounts
+PASS  the evidence panel shows the amounts and the clause quote with its page
+PASS  closing the panel returns to the same list
+PASS  8 earlier claims are filed (8)
+PASS  the dashboard headline is ₹1,35,890.80 not yet claimed
+PASS  awaiting payment: ₹4,884.20
+PASS  short paid: ₹4,884.20
+PASS  the brands' eligible amounts add up to ₹3,61,978.70 (₹3,61,978.70)
+PASS  filed adds up to ₹2,26,087.90 (₹2,26,087.90)
+PASS  received adds up to ₹2,21,203.70 (₹2,21,203.70)
+PASS  unclaimed adds up to ₹1,35,890.80 (₹1,35,890.80)
+PASS  the dialog lists the 11 drafts it creates (11 draft claims created, 327 lines, ₹1,35,890.80. 7 add to a month you already filed.)
+PASS  draft claims plus filed claims add up to everything owed (₹1,35,890.80 drafts)
+PASS  the drafts hold exactly the not yet claimed amount
+PASS  the 14 forgotten lines go in supplementary claims worth ₹9,097.20
+PASS  no invoice line is in two claims
+PASS  preparing again gives the same drafts
+PASS  a draft past its deadline is flagged
+PASS  the claim page shows its total
+PASS  the CSV support sheet has one row per line (123)
+PASS  the CSV total equals the claim total
+PASS  the Excel support sheet downloads as a real workbook
+PASS  a claim line opens its evidence
+PASS  the one-page summary shows the total and the retailers
+PASS  a draft can be marked as filed
+PASS  a payment below the claim makes it part paid and shows the short payment
+PASS  the dashboard moves with it: less not yet claimed, more short paid
+PASS  preparing claims again leaves a filed claim alone
+PASS  the Awaiting payment view lists the 6 claims with a balance
+PASS  4 lines are flagged, as in the golden file (2 lines match · 4 need attention)
+PASS  2 lines match, as in the golden file
+PASS  the evidence says INV-2291 gives 3% but the slab is 2%, with the retailer's month to date
+PASS  dashboard has no overflow at 390 px
+PASS  claims has no overflow at 390 px
+PASS  claim has no overflow at 390 px
+PASS  summary has no overflow at 390 px
+PASS  results has no overflow at 390 px
+PASS  invoices has no overflow at 390 px
+PASS  catalogue has no overflow at 390 px
+PASS  schemes has no overflow at 390 px
+PASS  the daily check has no overflow at 390 px
+PASS  checking the daily file saves nothing
+PASS  saving today's invoices adds exactly their six lines
+PASS  an unfamiliar layout offers the AI suggestion
+PASS  and cannot be imported until the columns are chosen
+PASS  the AI suggestion imports nothing on its own and the columns stay editable
+PASS  the hand-chosen columns are remembered for that layout
+PASS  a file with an unknown stock item cannot be imported
+PASS  and the unmatched item is named
+PASS  no page errors or server errors
+ALL CHECKS PASSED
