@@ -271,7 +271,7 @@ export function ClaimsTable({ claims, initialFilter = "all" }: ClaimsTableProps)
                             {c.deadlineNote && <p className={deadlineUrgencyClass(c.deadlineKind)}>{c.deadlineNote}</p>}
                           </>
                         ) : (
-                          <span className="text-ink-secondary">No deadline</span>
+                          <span className="text-ink-secondary">{c.status === "draft" ? "Not stated" : "Already filed"}</span>
                         )}
                       </td>
                     </tr>

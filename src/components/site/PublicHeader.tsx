@@ -29,7 +29,7 @@ export async function PublicHeader() {
             <>
               <Link
                 href="/sign-in"
-                className="inline-flex min-h-11 items-center rounded-control px-2 font-sans text-sm font-medium text-ink-muted no-underline transition-[color,background-color] duration-[160ms] ease-[var(--ease-out)] hover:bg-surface-subtle hover:text-ink sm:px-3.5"
+                className="hidden min-h-11 items-center rounded-control px-2 font-sans text-sm font-medium text-ink-muted no-underline transition-[color,background-color] duration-[160ms] ease-[var(--ease-out)] hover:bg-surface-subtle hover:text-ink sm:inline-flex sm:px-3.5"
               >
                 Sign in
               </Link>

@@ -1,0 +1,17 @@
+name: Uptime
+
+# Calls the health endpoint, which reads one database row, so the free backend stays in use
+# during judging and a failure shows up as a failed run.
+on:
+  schedule:
+    - cron: "17 */12 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: curl --fail --silent --show-error --max-time 45 --retry 3 --retry-delay 20 --retry-all-errors https://scheme-claim-desk.amplify.app/api/health

@@ -68,7 +68,7 @@ export function DailyForm({ isDemo }: { isDemo: boolean }) {
     >
       <section className="panel overflow-hidden">
         <div className="grid gap-6 p-4 sm:p-5 lg:grid-cols-2">
-          <DropzoneInput id="file" name="file" label="Today's invoices (CSV or Excel)" accept=".csv,.xlsx,text/csv" hint="One row per invoice line, as exported from Tally." disabled={pending} />
+          <DropzoneInput id="file" name="file" label="Today's invoices (CSV or Excel)" accept=".csv,.xlsx,text/csv" hint="One row per invoice line, as exported from your billing software." disabled={pending} />
           <div className="flex flex-col space-y-1.5">
             <label htmlFor="paste" className={`${labelClass} block`}>
               Or paste rows from a spreadsheet, header included

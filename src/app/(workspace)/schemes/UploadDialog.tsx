@@ -18,7 +18,7 @@ export function UploadDialog({ brands }: { brands: { id: string; name: string }[
         <DialogHeader>
           <DialogTitle>Upload circular</DialogTitle>
           <DialogDescription>
-            A brand PDF or a photo from WhatsApp. The scheme is read, and every value is shown beside the words it came from.
+            A brand PDF or a photo someone forwarded. The scheme is read, and every value is shown beside the words it came from.
           </DialogDescription>
         </DialogHeader>
         <UploadForm brands={brands} embedded />

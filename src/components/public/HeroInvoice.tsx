@@ -15,7 +15,7 @@ export function HeroInvoice({ scenario }: { scenario: LandingScenario }) {
 
   return (
     <figure className="m-0 overflow-hidden rounded-sheet border border-line bg-sheet shadow-[var(--shadow-sheet)]">
-      <div className="flex items-start justify-between gap-4 px-6 pt-5">
+      <div className="flex items-start justify-between gap-4 px-3.5 pt-5 sm:px-6">
         <div className="min-w-0">
           <p className="font-sans text-base font-semibold text-ink">{scenario.retailer}</p>
           <p className="mt-0.5 font-sans text-sm text-ink-muted tabular">
@@ -26,12 +26,12 @@ export function HeroInvoice({ scenario }: { scenario: LandingScenario }) {
       </div>
 
       <dl className="mt-5 grid grid-cols-3 border-y border-line">
-        <Figure label="Given on invoice" value={scenario.given} />
+        <Figure label="Given" value={scenario.given} />
         <Figure label="Allowed" value={scenario.allowed} divided />
         <Figure label="Excess" value={scenario.difference} tone={flagged ? "violation" : "ok"} divided />
       </dl>
 
-      <div className="px-6 py-4">
+      <div className="px-3.5 py-4 sm:px-6">
         <p className="font-sans text-sm leading-relaxed text-ink">{scenario.explanation}</p>
 
         <button
@@ -76,11 +76,11 @@ function Figure({
   divided?: boolean;
 }) {
   return (
-    <div className={cn("min-w-0 px-6 py-4", divided && "border-l border-line")}>
+    <div className={cn("min-w-0 px-3.5 py-4 sm:px-6", divided && "border-l border-line")}>
       <dt className="font-sans text-sm text-ink-muted">{label}</dt>
       <dd
         className={cn(
-          "mt-1 font-sans text-2xl font-semibold tabular whitespace-nowrap",
+          "mt-1 font-sans text-[1.25rem] leading-8 font-semibold sm:text-2xl tabular whitespace-nowrap",
           tone === "violation" ? "text-violation" : tone === "ok" ? "text-ok" : "text-ink",
         )}
       >
